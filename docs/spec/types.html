@@ -36,10 +36,10 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-459d217c.js";
+            window.path_to_searchindex_js = "../searchindex-fff58928.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-5929b7c1.js"></script>
+        <script src="../toc-14932c84.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -1404,6 +1404,22 @@ families never share keys, and a key has no public constructor, so it always
 names a position its family has. <code>t.map(|x| e)</code> is the comprehension <code>(x in t =&gt; e)</code> spelled as a call: it takes a closure LITERAL (a closure value has
 one type, and a tuple needs one per position) whose parameter is the binder.
 A <code>for</code> over a family binds the template and checks its body once (§3.5).</p>
+<p>A tuple key is a value with an IDENTITY and reaches its element IN PLACE (B711
+S1c, <code>proposal/struct-keys.md</code> R10). <code>TupleKey&lt;T, U&gt;</code> implements <code>PartialEq</code>
+and <code>Hashable</code> — two keys are equal when they name the same position, and a key
+keys a <code>HashMap</code> or a <code>HashSet</code> — and <code>k.index()</code> is its position, from 0. Two
+keys at different element types are different types, so they never compare.
+For <code>t</code> a tuple of the family (concrete, a value of <code>T: (2..)</code>, or a tuple
+mapped from the family, at the mapped element) and <code>k: TupleKey&lt;T, U&gt;</code>, <code>t[k]</code>
+is a <strong>place</strong> of type <code>U</code> under the rules of <code>t.0</code>: a read copies the element
+only, <code>t[k] = v</code>, compound assignment and <code>t[k].x = v</code> write it through a
+mutable subject, and <code>&amp;t[k]</code>, <code>&amp;mut t[k]</code> and a <code>borrows</code> return (<code>fun at&lt;T: (2..), U&gt;(t: &amp;mut T, k: TupleKey&lt;T, U&gt;): &amp;mut U borrows t { t[k] }</code>) are views
+of it. A key cannot miss. One shape is refused by name: where the element is
+ITSELF a tuple, <code>t[k]</code> is read and written whole only — a view of it or a write
+into it is refused, since tuples store flat and a nested tuple has no storage
+of its own to view. The laws K1–K3 of §5.13 hold for tuple keys; <code>get(key)</code> is
+<code>t[key]</code> read. A key is still minted only by <code>keys()</code> and <code>entries()</code> (no
+literal builds an <code>external</code> struct).</p>
 <pre><code class="language-vilan fragment">fun cells&lt;T: (2..)&gt;(whole: T): (U in T: SignalCell&lt;U&gt;) {
 	whole.map(|x| SignalCell::new(x))
 }
@@ -1664,6 +1680,337 @@ declaration’s asyncness binds there, where through a generic bound an
 implementation may differ from it. A value whose implementation of a member is <code>async</code>
 cannot be coerced into an object whose trait declares that member sync; an
 <code>async</code> declaration admits both.</p>
+<h2 id="513-struct-keys-keys-f"><a class="header" href="#513-struct-keys-keys-f">5.13 Struct keys (<code>Key&lt;S, F&gt;</code>)</a></h2>
+<p>A <strong>key</strong> is a value that names a field of a struct, checked when the program
+is built (B711, <code>proposal/struct-keys.md</code>). <code>S.x</code>, where <code>S</code> names a struct
+type and <code>x</code> one of its fields, is a value of type <code>Key&lt;S, F&gt;</code>, <code>F</code> the
+field’s type; a path <code>S.a.b</code> is ONE key of the leaf’s type, each step a field
+of the struct the step before it reached:</p>
+<pre><code class="language-vilan">struct Meta { owner: str }
+struct Task { title: str, meta: Meta }
+
+fun read&lt;F&gt;(task: Task, key: Key&lt;Task, F&gt;): F {
+	task[key]
+}
+
+fun main() {
+	let task = Task { title = "a", meta = Meta { owner = "ada" } };
+	let owner: Key&lt;Task, str&gt; = Task.meta.owner;
+	print(read(task, owner));             // ada
+	print(owner == Task.meta.then(Meta.owner));   // true
+	print(owner.name());                  // meta.owner
+}
+</code></pre>
+<ul>
+<li><strong>The type.</strong> <code>Key</code> is std’s (<code>std::key</code>, in the prelude). The field type is
+in the key’s type, as an element type is in <code>TupleKey&lt;T, U&gt;</code>’s: a generic
+over keys is generic over the FIELD TYPE, never over a key. There are no
+indexed-access types.</li>
+<li><strong>No constructor.</strong> A key literal is the only source of a key: <code>Key</code>, its
+erased <code>KeyPath</code> and a path’s <code>KeyStep</code> keep their insides in std-internal
+fields (§3.3’s <code>[internal]</code>), so no literal outside std can write one and no
+code outside std can read one. A key therefore always names a real field.</li>
+<li><strong>Field steps reach struct fields.</strong> A field step must reach a struct the
+program declares; an <code>Option</code> or another enum is stepped into by a VARIANT
+step, a <code>List</code>, a fixed array or a <code>HashMap</code> by a VALUE step (both below); a
+tuple position, a type parameter, a host (<code>external</code>) type or a resource is
+refused by name. A key
+TO a field of any type is fine (<code>Doc.title</code> over <code>title: Option&lt;str&gt;</code> is a
+<code>Key&lt;Doc, Option&lt;str&gt;&gt;</code>). A field std marks <code>[internal]</code> has no key outside
+std, as it is no member there.</li>
+<li><strong>Generic structs.</strong> A key over a generic struct takes the struct’s
+arguments from the expected type, as a struct literal does: <code>let k: Key&lt;Pair&lt;i32&gt;, i32&gt; = Pair.left</code>, a parameter of that type, or the subject
+of <code>p[Pair.left]</code>. Where only the expected ROOT is known — the argument of
+<code>then</code>, whose field type is the call’s to infer — the arguments come from
+the root and the literal answers its field’s type under them:
+<code>Task.meta.pair.then(Pair.left)</code> is a <code>Key&lt;Task, i32&gt;</code>. A key whose arguments nothing determines is refused where
+it is used.</li>
+<li><strong>A value.</strong> A key is copied, stored in a struct or a <code>List</code>, captured,
+passed and returned like any other value. <code>Key&lt;S, F&gt;</code> implements
+<code>PartialEq</code> and <code>Hashable</code> (so it keys a <code>HashMap</code>), with the identity below.</li>
+</ul>
+<p><strong>Access.</strong> For <code>s: S</code> (a view of one, or a type parameter <code>S</code> the key is
+over) and <code>k: Key&lt;S, F&gt;</code>, <code>s[k]</code> is a <strong>place</strong> of type <code>F</code> under the rules of
+the field access it names (memory §6.3): a read copies only the field; <code>s[k] = v</code>, compound assignment and <code>s[k].inner = v</code> write it in place through a
+mutable subject; <code>&amp;s[k]</code> and <code>&amp;mut s[k]</code> are views of the field, and a
+<code>borrows</code> return may hand one back (<code>fun at&lt;F&gt;(s: &amp;mut S, k: Key&lt;S, F&gt;): &amp;mut F borrows s { s[k] }</code>). A key cannot miss, so <code>s[k]</code> never fails at run time. A
+key over another struct than the subject’s is refused.</p>
+<p><strong>Field syntax on a handle</strong> (B711 S2a, the paper’s R6). A method marked
+<code>[field_syntax]</code> is a handle’s door: on a receiver whose type has one, a
+member that is not a member of the receiver and names a field of the struct
+<code>T</code> its key parameter is over reads as the method’s call with that field’s
+key literal — <code>user.address.city</code> is <code>user.at(User.address).at(Address.city)</code>
+— checked, typed and emitted as that call, so a chain follows from each
+call’s result type.</p>
+<ul>
+<li><strong>Resolution order.</strong> A member access resolves to the receiver’s own field
+first, then to the <code>[field_syntax]</code> reading. std’s store handles (<code>Store</code>,
+<code>StoreSome</code>, <code>RemoteStore</code>, <code>RemoteStoreSome</code>) read their struct’s fields
+through this door like any library handle (B711 S2b: one <code>field</code> method
+each; the compiler names no store type). A member that names one
+of the receiver’s METHODS (its own, a trait’s, a blanket impl’s) does not
+read through: it is refused as a method named without parentheses, and the
+refusal names the written call that reaches the field
+(<code>h.at(Request.get)</code>).</li>
+<li><strong><code>T</code>.</strong> <code>T</code> is the key’s root at the receiver’s arguments: an impl’s type
+parameter bound by the receiver, or a struct the parameter names. A
+generic <code>T</code> takes the receiver’s arguments, and the key literal takes its
+arguments from the parameter (R8). Where <code>T</code> is a type parameter at the
+receiver, an enum, a tuple or a host type, nothing reads through.</li>
+<li><strong>The field.</strong> A field reachable by field syntax is exactly a field <code>T.name</code>
+reaches as a key literal; anything else (std’s <code>[internal]</code> field, a field
+of a resource or of an <code>external</code> struct) is refused at the member with the
+key literal’s own reason.</li>
+<li><strong>A value.</strong> The read is the call’s result, never a place: an assignment to
+it is refused, and the refusal names the call and the type it answers (and
+<code>.set(..)</code> when that type has a <code>set</code> method).</li>
+<li><strong>Not a method.</strong> A call <code>h.name()</code> where <code>name</code> is no method of the
+receiver and names a field of <code>T</code> is refused with the field syntax that
+reads it, <code>h.name</code>.</li>
+<li><strong>A bounded door.</strong> When the door’s impl bounds the struct <code>T</code> it reads
+through (<code>impl Store&lt;type T: StoreFields&gt;</code>) and <code>T</code> misses the bound, the
+read is refused at the member as a field-syntax read, quoting the first
+paragraph of the bound trait’s doc comment.</li>
+<li><strong>The declaration.</strong> <code>fun m&lt;U&gt;(self, key: Key&lt;T, U&gt;): R</code> with <code>self</code> or
+<code>&amp;self</code>, exactly one further parameter, a plain value (no <code>lazy</code>, <code>own</code>,
+<code>mut</code>, view or spread) of type <code>Key&lt;T, U&gt;</code>, <code>U</code> the method’s only type
+parameter and <code>T</code> a struct or a type parameter of the impl. It labels a
+bodied method of an inherent <code>impl</code> on a struct; on a trait’s method or a
+trait impl’s, a free function, an <code>external fun</code> or another item it is
+refused by name, as is a second <code>[field_syntax]</code> method on one struct.
+A handle has at most one of each kind: the total door above and one
+PARTIAL door, below.</li>
+</ul>
+<p><strong>The partial door</strong> (B711 S3c). A <code>[field_syntax]</code> method whose key
+parameter is a <code>MaybeKey&lt;T, U&gt;</code> (otherwise the total door’s shape) is a
+handle’s partial door. On a receiver whose type has one over the same struct
+<code>T</code> as its total door:</p>
+<ul>
+<li><strong>A variant step after a member</strong> — <code>h.x::V</code>, <code>h.x::V.n</code>, <code>h.x::V::W</code> —
+reads as the partial door’s call whose key is the member’s field followed by
+every variant step: <code>h.maybe(T.x::V.n)</code>. The member is the start of the key
+and is not itself a call. The steps are a key literal’s, with its rules.</li>
+<li><strong>A subscript after a member</strong> — <code>h.x[e]</code> — on such a receiver is the key’s
+value step: <code>h.maybe(T.x[e])</code>. A subscript is a step exactly when it is
+written directly on a field-syntax read whose receiver has a partial door;
+on any other receiver it keeps its meaning. No accepted program changes
+meaning: a handle could not declare a partial door before.</li>
+<li><strong>Each partial step is held to the door’s bound.</strong> For every key literal
+handed to a partial door (written, or minted by field syntax) and every
+partial step of it, the type the step leaves must satisfy the bounds the
+door’s impl puts on its key’s root <code>T</code>; one that does not is refused at the
+key, quoting the bound trait’s first doc paragraph (std’s store:
+<code>StoreThrough</code>, which a <code>List</code> and an array do not implement). A key held
+in a value is not checked here.</li>
+<li>Members after the steps read through the call’s result, by its doors.</li>
+</ul>
+<p><strong>Identity.</strong> Two keys are equal when their PATHS are, however each was
+written: <code>Task.meta.owner == Task.meta.then(Meta.owner)</code>. A step is the field
+of one struct DECLARATION: same-named structs in two files, two inline
+modules or two functions make different steps, and a generic struct’s step is the same at every argument.
+<code>k.path()</code> is the key with its types erased — a <code>KeyPath</code>, with equality, a
+hash, <code>name()</code> (the field names joined with <code>.</code>), <code>steps()</code>, <code>starts_with(p)</code>
+and <code>then(p)</code>; it reaches nothing. <code>k.name()</code> and <code>k.starts_with(other)</code>
+forward to the path, and <code>a.then(b)</code> composes a <code>Key&lt;S, M&gt;</code> with a <code>Key&lt;M, F&gt;</code>.
+The laws a program may rely on:</p>
+<ul>
+<li><strong>K1.</strong> <code>s[k] = v; s[k] == v</code>.</li>
+<li><strong>K2.</strong> <code>s[k] = s[k]</code> changes nothing.</li>
+<li><strong>K3.</strong> Keys with equal paths reach the same place.</li>
+<li><strong>K4.</strong> Keys where neither path starts with the other reach disjoint
+places: a write through one cannot change what the other reads.</li>
+<li><strong>K5.</strong> <code>a.then(b).path() == a.path().then(b.path())</code>.</li>
+</ul>
+<p><strong>Places that may not be there: <code>MaybeKey&lt;S, F&gt;</code></strong> (B711 S3a; the paper’s §3.4,
+R2-R4). A VARIANT STEP <code>::V</code> after a key’s field reaches into the <code>Option</code>
+or enum that field holds: <code>Doc.title::Some</code> over <code>title: Option&lt;str&gt;</code>, and
+<code>Doc.shape::Rect.0</code> over <code>enum Shape { Circle(f64), Rect(f64, f64) }</code>. The
+step names one payload SLOT: its position follows as <code>.n</code>, and may be left
+out of a one-slot payload (<code>Doc.shape::Circle</code> is <code>Doc.shape::Circle.0</code>). A
+payload of several slots is reached one slot at a time. Steps continue past
+a variant step (a field of the payload struct, another variant step).</p>
+<pre><code class="language-vilan">enum Shape { Circle(f64), Rect(f64, f64) }
+struct Doc { title: Option&lt;str&gt;, shape: Shape }
+
+fun main() {
+	mut d = Doc { title = None, shape = Shape::Rect(1.0, 2.0) };
+	let width: MaybeKey&lt;Doc, f64&gt; = Doc.shape::Rect.0;
+	print(width.put(&amp;mut d, 3.0));            // true
+	print(Doc.title::Some.put(&amp;mut d, "a"));  // false: nothing is created
+	print(width.get(&amp;d));                     // Some(3.0)
+	print(width.name());                      // shape::Rect.0
+}
+</code></pre>
+<ul>
+<li><strong>The type.</strong> A path with at least one variant step may find nothing at run
+time, and is a <code>MaybeKey&lt;S, F&gt;</code> (<code>std::key</code>, in the prelude), <code>F</code> the slot’s
+type. Total then total is total; anything with a variant step is partial.
+A total key LITERAL is a <code>MaybeKey</code> where one is expected (it takes the
+expected kind, as it takes a generic root’s arguments); a total key held in
+a value is not, and converts with <code>k.maybe()</code>. A <code>MaybeKey</code> is never a
+<code>Key</code>.</li>
+<li><strong>Access is by continuation</strong> (R3). <code>k.get(&amp;s): Option&lt;F&gt;</code> copies the place
+out; <code>k.view(&amp;s, body: |&amp;F| void): bool</code> and <code>k.change(&amp;mut s, body: |&amp;mut F| void): bool</code> lend it; <code>k.put(&amp;mut s, v): bool</code> writes it. Each
+answers whether the place was there, and none creates a missing place (a
+<code>None</code> stays <code>None</code>; another variant stays as it was). <code>s[k]</code> with a
+<code>MaybeKey</code> is refused, read or written.</li>
+<li><strong>Composition.</strong> <code>k.then(next)</code> on a <code>MaybeKey</code> takes a <code>MaybeKey</code> (a total
+literal is one there); <code>Key::then</code> takes a <code>Key</code>, so a held total key
+composes with a partial one as <code>k.maybe().then(partial)</code>. <code>k.some()</code>, on a
+key of either kind whose field is an <code>Option&lt;T&gt;</code>, is the <code>MaybeKey</code> of its
+payload.</li>
+<li><strong>Refusals.</strong> An unknown variant; a UNIT variant (it holds no value: there is
+no place to name); a multi-slot payload without a position, or with one
+out of range; a variant step on a field that is no enum; a variant step on
+a VALUE (<code>d.title::Some</code> where <code>d</code> is a binding — R9, the value’s own
+meaning stands: <code>::</code> after a member was a parse error before, and a
+value’s variant is tested with <code>is</code> or <code>match</code>). A key is rooted at a
+struct type; an enum’s name roots none (<code>Shape::Rect.0</code> stays the member
+access on a constructor it was).</li>
+<li><strong>Identity.</strong> As <code>Key</code>’s: equality, the hash and <code>Debug</code> are the path’s,
+and K3-K5 hold. A variant step is the slot of one variant of one enum
+DECLARATION, so <code>::Rect.0</code> and <code>::Rect.1</code> are disjoint, as are <code>::Rect.0</code>
+and <code>::Circle</code>. <code>KeyPath::name()</code> writes the steps as the literal writes
+them after its root (<code>shape::Rect.0</code>, <code>owner::Some.name</code>; the position only
+for a payload of several slots). A <code>KeyStep</code> says its kind: <code>position()</code> is
+a variant step’s payload slot (<code>None</code> for a field step) and <code>may_miss()</code>
+whether its place may be missing.</li>
+</ul>
+<p><strong>Steps that hold a value</strong> (B711 S3b; the paper’s R5). A VALUE STEP <code>[e]</code>
+after a key’s step reaches into the collection that step reached: a <code>List</code>’s
+or a fixed array’s POSITION (<code>e</code> a <code>usize</code>) or a <code>HashMap</code>’s ENTRY (<code>e</code> the
+map’s key type). The bracket is any expression, evaluated once where the
+literal is written, and the key holds its value; a scalar view there is read
+through. Either step may miss, so the literal is a <code>MaybeKey</code>, and steps
+continue past it (a field, a variant step, another value step):</p>
+<pre><code class="language-vilan">import std::hash_map::HashMap;
+
+struct Row { name: str }
+struct Doc { rows: List&lt;Row&gt;, scores: HashMap&lt;str, i32&gt; }
+
+fun main() {
+	mut d = Doc { rows = [Row { name = "a" }], scores = HashMap::new() };
+	let i: usize = 0;
+	print(Doc.rows[i].name.put(&amp;mut d, "b"));   // true
+	print(Doc.rows[3].name.get(&amp;d));            // None: past the end
+	print(Doc.scores["ada"].put(&amp;mut d, 1));    // false: nothing is inserted
+	print(Doc.rows[i].name.name());             // rows[0].name
+}
+</code></pre>
+<ul>
+<li><strong>What takes one.</strong> Only a <code>List</code>, a <code>[T; n]</code> and a <code>HashMap</code>, the steps
+std’s own collections have (R13: no library defines steps of its own). A
+value step into anything else is refused, naming what takes one: a
+<code>HashSet</code> (no place per member), a tuple, a reactive cell or another std
+type, a struct (whose fields take field steps), a scalar. An array
+position the type proves out of range (<code>[4]</code> of a <code>[T; 4]</code>) is refused.</li>
+<li><strong>A step only in a literal’s path.</strong> <code>[e]</code> is a value step only where its
+subject is a key LITERAL’s path, rooted at a struct type; on a value it is
+the ordinary subscript it always was (R9), and on a key HELD in a value it
+is refused with the methods that take the step: <code>k.at(i)</code> (a key, of either
+kind, whose field is a <code>List&lt;E&gt;</code> or a <code>[E; n]</code>) and <code>k.entry(key)</code> (one
+whose field is a <code>HashMap&lt;K, V&gt;</code>), which are the value steps for generic
+code.</li>
+<li><strong>A position, never an item</strong> (R5). <code>Doc.tags[2]</code> names whatever sits at
+position 2, and misses past the end. An ENTRY misses where the map holds no such key
+(a <code>slot</code> left <code>None</code> holds none). No continuation creates a place: <code>put</code>
+past the end pushes nothing, and <code>put</code> under an absent key inserts nothing.
+Unlike <code>list[i]</code>, a miss never panics.</li>
+<li><strong>Identity.</strong> A position step is identified by its index; an entry step by
+its key’s <code>Hash</code>, the map’s own lookup (<code>key.hash()</code>, so a struct key that
+hashes by a subset of its fields reaches the entry any key of that subset
+does). A position and an entry are never the same step. K3-K5 hold:
+<code>Doc.tags[1]</code> and <code>Doc.tags[2]</code> are disjoint places, and <code>Doc.rows[1].name</code>
+starts with <code>Doc.rows[1]</code> and with <code>Doc.rows</code>. <code>name()</code> spells a position
+as written (<code>tags[2]</code>) and an entry by its key’s hash as JSON text
+(<code>scores["ada"]</code>, <code>by_n[7]</code>; a struct key’s canonical text is quoted,
+<code>by_id["[1]"]</code>): the key itself is not kept. A value step’s <code>KeyStep</code> has
+no <code>owner()</code> and no <code>name()</code> (both <code>""</code>), <code>index()</code> is the position (<code>0</code> for
+an entry), <code>position()</code> is <code>None</code> and <code>may_miss()</code> is true.</li>
+<li><strong>Refusals.</strong> A position of another type than <code>usize</code> (with the conversion
+to write); an entry of another type than the map’s key type; a map keyed
+by a resource; an entry step under a GENERIC root whose map key is the
+root’s parameter (the bracket cannot be checked where the literal is
+written: step with <code>.entry(key)</code> where the type is known).</li>
+</ul>
+<p><em>Implementation note: both backends emit keys, with the same output. On JS a
+key is its path, and a subscript through a key held in a value walks the
+path’s steps. Natively (B711 S1b, the paper’s R11) a key also carries the
+field’s two accessors, <code>&amp;S -&gt; &amp;F</code> and <code>&amp;mut S -&gt; &amp;mut F</code>, beside the path that
+gives it its identity. A literal’s accessors are two plain functions, and
+<code>then</code> composes the two keys’ accessors in one shared allocation. On both
+backends a subscript through a key LITERAL is the plain field access. The
+native backend refuses one shape by name: a call handed two loans into one
+value where one goes through a key held in a value (<code>both(&amp;mut s[j], &amp;mut s[k])</code>), because Rust cannot see two run-time places apart. A variant step on
+JS tests the enum’s tag before it descends into the payload (a continuation
+through a literal calls one emitted accessor per literal and continuation;
+through a held key it walks the steps); natively a
+<code>MaybeKey</code> carries projections answering <code>Option</code>, a literal’s two plain
+functions with one <code>match</code> per variant step. A literal holding a VALUE step
+is no constant: it is built where it is written. On JS a continuation through
+one calls one accessor per literal SHAPE (<code>Doc.tags[1]</code> and <code>Doc.tags[i]</code>
+share it) with the step values as arguments, testing a list’s length or
+looking the hash up in the map’s table before it descends; natively such a
+literal carries one shared allocation holding its two projections, which
+capture the position or the hash. Keys from run-time data are <code>AnyKey</code>,
+below.</em></p>
+<p><em><code>Debug</code>: <code>Key</code>, <code>KeyPath</code>, <code>KeyStep</code> and <code>TupleKey</code> implement it, so
+<code>[derive(Debug)]</code> takes a struct holding one. A key debugs as it is written,
+<code>Task.meta.owner</code> (its root struct’s name and its fields’); a path as
+<code>KeyPath(Task.meta.owner)</code>, a step as <code>KeyStep(Meta.owner)</code>, a tuple key as
+<code>TupleKey(1)</code>. <code>dbg</code> and <code>print</code> still show a key’s layout. A tuple key
+natively reaches its element through <code>Any</code> (<code>t.tuple_ref::&lt;U&gt;(k)</code> /
+<code>tuple_mut</code>): one match on the position and one type-id comparison, since a key
+minted for <code>T</code> also indexes every tuple mapped from <code>T</code> and no single typed
+accessor fits it. A key’s encodings are <code>std::key::erased</code>’s (below):
+<code>[derive(Json)]</code> and <code>[derive(Wire)]</code> take a struct with a key field where that
+module is imported, and refuse it, naming the import, where it is not.</em></p>
+<ul>
+<li><strong>Keys from run-time data (B711 S4, §3.6).</strong> <code>AnyKey&lt;S&gt;</code>
+(<code>std::key::erased</code>, imported by name) is a path known to name a place of <code>S</code>,
+with no static field type. <code>AnyKey&lt;S&gt;::parse(text)</code> reads exactly the text
+<code>KeyPath::name</code> writes and answers <code>None</code> for any other, so its result’s
+<code>name()</code> is <code>text</code>; an entry step reads back from the JSON text of its key’s
+<code>Hash</code> (R5: the step IS the hash) under every key type, a hand-written
+<code>Hashable</code>’s number as a derived one’s JSON text; the one spelling two
+hashes share (<code>null</code>, a <code>NaN</code>’s and an infinity’s) is refused.
+<code>AnyKey&lt;S&gt;::all()</code> lists the fields of <code>S</code> in declaration order (none for a
+root that is not a struct); <code>of(key)</code> erases a typed key. <code>any.typed&lt;F&gt;()</code> is
+the <code>Key&lt;S, F&gt;</code> of a TOTAL path ending at an <code>F</code>, and <code>maybe_typed&lt;F&gt;()</code> the
+<code>MaybeKey&lt;S, F&gt;</code> of any path ending at an <code>F</code>; each equals the literal of its
+path (K3) and is usable wherever a key is. A step <code>[internal]</code> hides, a
+resource, an external type and a tuple are no places of <code>S</code> here as they are
+none of a literal’s. The root and field types are read at each instance, so
+generic code over <code>T</code> and <code>F</code> builds on both backends.</li>
+<li><strong>On the wire, by index; in stored data, by name (§4).</strong> With the module
+imported, <code>Key</code>, <code>MaybeKey</code> and <code>AnyKey</code> are <code>Wire</code>: a key narrates as a list
+of steps, each a list led by its kind (<code>[0, field]</code>, <code>[1, variant, slot]</code>,
+<code>[2, position]</code>, <code>[3, "hash as JSON"]</code>), and no owner or name rides. A decode
+is untrusted input: each step is checked against <code>S</code> (the owners and names are
+read back from <code>S</code>’s declarations), a <code>Key&lt;S, F&gt;</code> must be total and end at an
+<code>F</code>, a <code>MaybeKey&lt;S, F&gt;</code> end at an <code>F</code>; anything else is a decode error. A
+position rides the <code>i32</code> lane, so one at or past 2^31 - 1 is written as <code>-1</code>
+and fails its decode rather than wrapping into another position. The
+positions mean the same at both ends because the contract hash covers a
+non-std struct’s fields in order with their types (B525). The three are also
+<code>Json</code>, by <code>name()</code>, read back through <code>parse</code>.</li>
+<li><strong>A struct’s fields as a family (B711 S5, §3.8).</strong> <code>Key::fields&lt;S&gt;()</code>, for
+<code>S</code> a struct type written with its arguments, is the tuple of <code>S</code>’s keys in
+declaration order, <code>(Key&lt;S, F1&gt;, .., Key&lt;S, Fn&gt;)</code>; its element at position
+<code>i</code> IS the literal <code>S.f_i</code> (equal to it, K3, and emitted as it is). An empty
+struct’s family is the empty tuple and a one-field struct’s the one-slot
+tuple. A field <code>[internal]</code> hides is left out where it is no member, so,
+erased in order, the family is <code>AnyKey&lt;S&gt;::all()</code>. Nothing declares it: the
+compiler answers the call on the bare <code>Key</code> head, where nothing else answers
+<code>Key::fields</code>, so it adds no member to any struct and no program that does
+not write it changes. Generic code walks a family it is handed, typed <code>(U in T: Key&lt;S, U&gt;)</code> with <code>T: (..)</code> (§5.9), the pack’s element bound as the
+per-field bound, and <code>s[key]</code> at each <code>Key&lt;S, U&gt;</code>. Refused by name: a type
+parameter <code>S</code> (a generic body cannot type its family; it takes the family as
+a parameter), a trait’s <code>Self</code> (likewise), an enum, a resource or
+a type holding one, an external type, a
+tuple, a value argument, other than one type argument, and <code>Key::fields</code>
+used as a value.</li>
+</ul>
 
                     </main>
 
@@ -1716,7 +2063,7 @@ cannot be coerced into an object whose trait declares that member sync; an
         <script src="../book-609e4cb8.js"></script>
 
         <!-- Custom JS scripts -->
-        <script src="../theme/vilan-17fbd3e1.js"></script>
+        <script src="../theme/vilan-59df6fd7.js"></script>
         <script src="../theme/picker-309f18e2.js"></script>
 
 

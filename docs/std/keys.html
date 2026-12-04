@@ -1,0 +1,901 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Struct keys - The Vilan documentation</title>
+
+
+        <!-- Custom HTML head -->
+        <link rel="stylesheet" href="/chrome/header.css">
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="../favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="../favicon-8114d1fc.png">
+        <link rel="stylesheet" href="../css/variables-25ad18c5.css">
+        <link rel="stylesheet" href="../css/general-e96d0476.css">
+        <link rel="stylesheet" href="../css/chrome-d279d366.css">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="../fonts/fonts-8a28418f.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="../highlight-f8cb5b1f.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="../tomorrow-night-1af6398e.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../ayu-highlight-265c7273.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="../theme/css/vilan-09a971c3.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "../";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "../searchindex-fff58928.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="../toc-14932c84.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="../toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <nav class="s1onro1c s80ttlx si5ywm6 s1dq5yi8 sc9brgc shx44pg" style="--nav-fade:1"><div class="s1vtg8d6 s16t4hls s10oplpw sp4tc1m s1eamei2 sbiovxm s1yv3ji6 s1rpzmas s2310lv"><a class="sbiovxm s8myyqn s1rpzmas sayk2u1 skjzgjh s1odkmbv ssxqrx8 svrgm1f sbcnc8a s1iy45h3 s1ytnaev" href="/"><span class="sowfjmu s178hbq8 s22x9bm syz58y5 scqkrg6 s11mtiwm s1iy45h3 svfmjlf" aria-hidden="true"></span><span>VILAN</span></a><div class="sbiovxm s8myyte"><a class="sayk2u1 ssxqrx8 svrgm1f sbcnc8a s1iy45h3 s1ytnaev" href="/#install">Install</a><a class="sayk2u1 ssxqrx8 svrgm1f sbcnc8a s1iy45h3 s1ytnaev" href="/docs/tour/hello-vilan.html">Learn</a><a class="sayk2u1 ssxqrx8 svrgm1f sbcnc8a s1iy45h3 s1ytnaev" href="/playground/">Playground</a><a class="sayk2u1 ssxqrx8 svrgm1f sbcnc8a s1iy45h3 s1ytnaev" href="/docs/">Docs</a></div></div></nav>                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">The Vilan documentation</h1>
+
+                    <div class="right-buttons">
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="stdkey-reference"><a class="header" href="#stdkey-reference">std::key reference</a></h1>
+<p>Typed paths into a struct (B711; the rules are the spec’s, types §5.13).
+<code>Task.title</code> is a <code>Key&lt;Task, str&gt;</code>, and <code>task[key]</code> is the field it names, as a
+place. A path through a place that may not be there — an <code>Option</code>’s payload,
+<code>Doc.title::Some</code>, a variant’s payload slot, <code>Doc.shape::Rect.0</code>, a list’s
+position, <code>Doc.tags[i]</code>, or a map’s entry, <code>Doc.scores["ada"]</code> — is a
+<code>MaybeKey&lt;Doc, F&gt;</code>, reached by continuation (<code>get</code>, <code>view</code>, <code>change</code>, <code>put</code>).
+<code>Key</code> and <code>MaybeKey</code> are in the prelude; <code>KeyPath</code> and <code>KeyStep</code> are imported
+by name where a program writes their types:</p>
+<pre><code class="language-vilan fragment">import std::key::{ KeyPath, KeyStep };
+</code></pre>
+<p>Keys work on both backends, with the same output. One shape is still
+refused by the native backend (<code>--backend rust</code>), by name: a call handed two
+loans into one value where one reaches through a key held in a value,
+<code>both(&amp;mut s[j], &amp;mut s[k])</code>. Rust cannot see that two run-time places are
+apart, so the build names the shape rather than failing in rustc. A key
+literal there is its field chain, so <code>both(&amp;mut s[S.a], &amp;mut s[S.b])</code> builds,
+as <code>both(&amp;mut s.a, &amp;mut s.b)</code> does.</p>
+<h2 id="at-a-glance"><a class="header" href="#at-a-glance">At a glance</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Item</th><th>Kind</th><th>One line</th></tr>
+</thead>
+<tbody>
+<tr><td><code>S.x</code>, <code>S.a.b</code></td><td>expression</td><td>a <code>Key&lt;S, F&gt;</code>: the field <code>x</code> of <code>S</code>, or a path of fields, at the leaf’s type</td></tr>
+<tr><td><code>s[k]</code></td><td>place</td><td>the field <code>k</code> names: read, assign, <code>&amp;s[k]</code>, <code>&amp;mut s[k]</code>, a <code>borrows</code> return</td></tr>
+<tr><td><code>Key&lt;S, F&gt;</code></td><td>struct</td><td>a field (or path) of <code>S</code> whose type is <code>F</code>; <code>PartialEq</code>, <code>Hashable</code>; no constructor</td></tr>
+<tr><td><code>k.then(next)</code></td><td>method</td><td><code>Key&lt;S, M&gt;</code> then <code>Key&lt;M, F&gt;</code> is a <code>Key&lt;S, F&gt;</code></td></tr>
+<tr><td><code>k.path()</code></td><td>method</td><td>the key with its types erased, a <code>KeyPath</code></td></tr>
+<tr><td><code>k.name()</code></td><td>method</td><td>the field names joined with <code>.</code>: <code>"meta.owner"</code></td></tr>
+<tr><td><code>k.starts_with(prefix)</code></td><td>method</td><td>whether <code>prefix</code>’s path starts this key’s (a key starts with itself)</td></tr>
+<tr><td><code>KeyPath</code></td><td>struct</td><td>an erased path: <code>name()</code>, <code>steps()</code>, <code>starts_with(p)</code>, <code>then(p)</code>; <code>PartialEq</code>, <code>Hashable</code></td></tr>
+<tr><td><code>KeyStep</code></td><td>struct</td><td>one step: <code>name()</code>, <code>index()</code> (a field’s, a variant’s or a list position’s), <code>owner()</code> (the declaring struct or enum, <code>src/model.vl::Task</code>, for display; <code>""</code> for a value step), <code>position()</code> (a variant step’s payload slot), <code>may_miss()</code></td></tr>
+<tr><td><code>[field_syntax]</code></td><td>attribute</td><td>on a handle’s <code>fun at&lt;U&gt;(self, key: Key&lt;T, U&gt;)</code>: <code>handle.name</code> reads as <code>handle.at(T.name)</code>; on its <code>fun maybe&lt;U&gt;(self, key: MaybeKey&lt;T, U&gt;)</code>, the partial door: <code>handle.name::Some</code> reads as <code>handle.maybe(T.name::Some)</code></td></tr>
+<tr><td><code>S.x::Some</code>, <code>S.x::V.0</code></td><td>expression</td><td>a <code>MaybeKey&lt;S, F&gt;</code>: an <code>Option</code>’s payload, or one slot of a variant’s payload</td></tr>
+<tr><td><code>MaybeKey&lt;S, F&gt;</code></td><td>struct</td><td>a path of <code>S</code> to a place of type <code>F</code> that may not be there; <code>PartialEq</code>, <code>Hashable</code>, <code>Debug</code>; no constructor</td></tr>
+<tr><td><code>k.get(&amp;s)</code></td><td>method</td><td>the place copied out, <code>Option&lt;F&gt;</code></td></tr>
+<tr><td><code>k.view(&amp;s, |place| ..)</code></td><td>method</td><td>lends the place when it is there; answers whether it was</td></tr>
+<tr><td><code>k.change(&amp;mut s, |place| ..)</code></td><td>method</td><td>lends the place for writing when it is there; answers whether it was</td></tr>
+<tr><td><code>k.put(&amp;mut s, v)</code></td><td>method</td><td>writes the place when it is there, never creating it; answers whether it was</td></tr>
+<tr><td><code>k.maybe()</code></td><td>method</td><td>a <code>Key</code> held in a value as a <code>MaybeKey</code> (a literal needs no call)</td></tr>
+<tr><td><code>k.some()</code></td><td>method</td><td>on a key (either kind) whose field is an <code>Option&lt;T&gt;</code>: the key of its <code>Some</code> payload</td></tr>
+<tr><td><code>S.xs[i]</code>, <code>S.m[key]</code></td><td>expression</td><td>a <code>MaybeKey&lt;S, F&gt;</code>: a <code>List</code>’s or a <code>[T; n]</code>’s position, or a <code>HashMap</code>’s entry, holding the value</td></tr>
+<tr><td><code>k.at(i)</code></td><td>method</td><td>on a key (either kind) whose field is a <code>List&lt;E&gt;</code> or a <code>[E; n]</code>: the key of position <code>i</code></td></tr>
+<tr><td><code>k.entry(key)</code></td><td>method</td><td>on a key (either kind) whose field is a <code>HashMap&lt;K, V&gt;</code>: the key of the entry under <code>key</code></td></tr>
+<tr><td><code>AnyKey&lt;S&gt;</code></td><td>struct (<code>std::key::erased</code>)</td><td>a path known to name a place of <code>S</code>, made from run-time data; <code>PartialEq</code>, <code>Hashable</code>, <code>Debug</code>, <code>Wire</code>, <code>Json</code>; no constructor</td></tr>
+<tr><td><code>AnyKey&lt;S&gt;::parse(text)</code></td><td>function</td><td>the key <code>name()</code> spells, or <code>None</code> for text that names no place of <code>S</code></td></tr>
+<tr><td><code>AnyKey&lt;S&gt;::all()</code></td><td>function</td><td>the fields of <code>S</code>, one key each, in declaration order</td></tr>
+<tr><td><code>AnyKey&lt;S&gt;::of(key)</code>, <code>of_maybe(key)</code></td><td>function</td><td>a typed key’s path, erased</td></tr>
+<tr><td><code>any.typed&lt;F&gt;()</code></td><td>method</td><td>the <code>Key&lt;S, F&gt;</code> of a total path ending at an <code>F</code>, equal to the literal; else <code>None</code></td></tr>
+<tr><td><code>any.maybe_typed&lt;F&gt;()</code></td><td>method</td><td>the <code>MaybeKey&lt;S, F&gt;</code> of a path ending at an <code>F</code>, equal to the literal; else <code>None</code></td></tr>
+<tr><td><code>Key::fields&lt;S&gt;()</code></td><td>function</td><td>the struct <code>S</code>’s keys in declaration order, a tuple <code>(Key&lt;S, F1&gt;, .., Key&lt;S, Fn&gt;)</code>, each element the literal <code>S.f</code></td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="reading-and-writing-through-a-key"><a class="header" href="#reading-and-writing-through-a-key">Reading and writing through a key</a></h2>
+<pre><code class="language-vilan">struct Meta { owner: str, stars: i32 }
+struct Task { title: str, meta: Meta }
+
+fun at&lt;F&gt;(task: &amp;mut Task, key: Key&lt;Task, F&gt;): &amp;mut F borrows task {
+	task[key]
+}
+
+fun main() {
+	mut task = Task { title = "a", meta = Meta { owner = "ada", stars = 1 } };
+	task[Task.meta.owner] = "bob";
+	task[Task.meta.stars] += 2;
+	at(&amp;mut task, Task.title) = "b";
+	at(&amp;mut task, Task.meta).owner = "cy";
+	print(task.title);       // b
+	print(task.meta.stars);  // 3
+	print(task.meta.owner);  // cy
+}
+</code></pre>
+<p>A key over a generic struct takes the struct’s arguments from where it lands:</p>
+<pre><code class="language-vilan">struct Pair&lt;T&gt; { left: T, right: T }
+
+fun main() {
+	let pair = Pair { left = 1, right = 2 };
+	let left: Key&lt;Pair&lt;i32&gt;, i32&gt; = Pair.left;
+	print(pair[left]);        // 1
+	print(pair[Pair.right]);  // 2: the subject gives the arguments
+}
+</code></pre>
+<h2 id="what-a-key-costs"><a class="header" href="#what-a-key-costs">What a key costs</a></h2>
+<p>A key is a plain value with no cycles: copying one is cheap, and storing one
+keeps nothing else alive.</p>
+<ul>
+<li><strong>A subscript through a literal</strong> (<code>task[Task.meta.owner]</code>) is the field
+access itself, on both backends: no key value is built.</li>
+<li><strong>A key held in a value</strong> reaches its field through the steps it carries on
+the JS backend. Natively it carries the field’s two accessors, one to read
+and one to write, beside its path.</li>
+<li><strong>A literal as a value</strong> is one constant per distinct literal, copied where
+it is written. Natively a copy allocates the path’s list once. The step
+names are shared, and a literal’s accessors are two plain functions.</li>
+<li><strong><code>then</code></strong> builds the joined path and, natively, one shared allocation for
+the composed accessors. A copy of the result shares that allocation.</li>
+</ul>
+<h2 id="identity"><a class="header" href="#identity">Identity</a></h2>
+<p>Keys compare and hash by their paths, so a table keyed by keys has one entry
+per field however each key was written:</p>
+<pre><code class="language-vilan">import std::hash_map::HashMap;
+
+struct Meta { owner: str }
+struct Task { title: str, meta: Meta }
+
+fun main() {
+	mut labels: HashMap&lt;Key&lt;Task, str&gt;, str&gt; = HashMap::new();
+	labels.insert(Task.meta.owner, "owner");
+	print(labels.get(Task.meta.then(Meta.owner)).unwrap_or("none"));  // owner
+	print(Task.meta.owner.starts_with(Task.meta));                     // true
+	print(Task.meta.owner.path().name());                              // meta.owner
+}
+</code></pre>
+<p>A step is the field of one struct declaration: <code>Left.x</code> and <code>Right.x</code> are
+different steps even when both are their struct’s first field, and
+<code>Pair&lt;i32&gt;.left</code> and <code>Pair&lt;str&gt;.left</code> are the same step.</p>
+<p><code>KeyStep::owner()</code> names that declaration for a reader: the declaring file, the
+items it sits inside, and the struct (<code>src/model.vl::Task</code>,
+<code>src/app.vl::render::Row</code>, a <code>#2</code> where one function declares two of a name).
+It is for display and debugging, NOT a stable storage format: it moves when the
+file is renamed or its declarations move. Data that outlives a build stores a
+key by <code>name()</code> (<code>"meta.owner"</code>), which <code>AnyKey&lt;S&gt;::parse</code> reads back (below).</p>
+<h2 id="debug"><a class="header" href="#debug">Debug</a></h2>
+<p><code>Key</code>, <code>KeyPath</code> and <code>KeyStep</code> implement <code>Debug</code>, so <code>[derive(Debug)]</code> takes a
+struct holding one. A key debugs as it is written — <code>Task.meta.owner</code>, its root
+struct’s name and its fields’ — a path as <code>KeyPath(Task.meta.owner)</code> and a step
+as <code>KeyStep(Meta.owner)</code>. <code>print</code> and <code>dbg</code> show a key’s layout instead.
+A key’s encodings — by step index on the wire, by name in stored data — are
+<code>std::key::erased</code>’s, so <code>[derive(Json)]</code> and <code>[derive(Wire)]</code> take a struct
+with a key field where that module is imported (below), and refuse it, naming
+the import, where it is not.</p>
+<h2 id="field-syntax-on-a-handle"><a class="header" href="#field-syntax-on-a-handle">Field syntax on a handle</a></h2>
+<p>A handle that reaches a struct’s fields by key — a cursor into shared state, an
+optic, a lens’s slot — declares ONE method <code>[field_syntax]</code>, and a member that
+names a field of the struct then reads as that method’s call with the field’s
+key: <code>user.address.city</code> is <code>user.at(User.address).at(Address.city)</code>. The read
+is checked, typed and built as the call, so a chain follows from each call’s
+result type.</p>
+<pre><code class="language-vilan">import std::shared::Shared;
+
+struct Address { city: str }
+struct User { name: str, address: Address }
+
+/// A read/write cursor at one place inside a shared root.
+struct Cursor&lt;S, T&gt; { root: Shared&lt;S&gt;, key: Key&lt;S, T&gt; }
+
+impl Cursor&lt;type S, type T&gt; {
+	fun get(self): T {
+		self.root.read()[self.key]
+	}
+
+	fun set(self, value: T) {
+		self.root.write()[self.key] = value;
+	}
+
+	[field_syntax]
+	fun at&lt;U&gt;(self, key: Key&lt;T, U&gt;): Cursor&lt;S, U&gt; {
+		Cursor { root = self.root, key = self.key.then(key) }
+	}
+}
+
+fun main() {
+	let state = Shared::new(User { name = "ada", address = Address { city = "london" } });
+	let address = Cursor { root = state, key = User.address };
+	let city = address.city;              // address.at(Address.city)
+	city.set("paris");
+	print(state.read().address.city);     // paris
+	print(address.city.key.name());       // address.city
+}
+</code></pre>
+<p>The rule, for a receiver whose type has a <code>[field_syntax]</code> method taking a
+<code>Key&lt;T, U&gt;</code>:</p>
+<ul>
+<li><strong>What reads through.</strong> A member that is NOT a member of the receiver and
+names a field of <code>T</code>. <code>T</code> is the struct at the receiver’s arguments — a
+generic struct’s key takes its arguments from the method’s parameter, as any
+key literal does. Where <code>T</code> is a type parameter at the receiver, or no
+struct, nothing reads through and the plain “no field” refusal stands.</li>
+<li><strong>The receiver’s own members win.</strong> Its own fields are read as fields. A
+field of <code>T</code> named like one of the receiver’s methods (<code>get</code> above) is
+shadowed: a bare <code>.get</code> is no method reference, so the read is refused with
+both written forms, <code>address.get()</code> for the method and <code>address.at(Address.get)</code>
+for the field.</li>
+<li><strong>What a key refuses, field syntax refuses.</strong> A field <code>T.name</code> cannot name
+— std’s <code>[internal]</code> one, a field of a resource or of an <code>external</code> struct —
+is refused at the member with the key literal’s own reason.</li>
+<li><strong>A value, not a place.</strong> The read is the method’s result: <code>user.name = v</code>
+is refused with the call it stands for and the type it answers (write through
+what the method returns; when that type has a <code>set</code> method, the message says
+<code>.set(..)</code>).</li>
+<li><strong>A field is not a method.</strong> <code>user.name()</code>, where <code>name</code> is a field of <code>T</code>
+and no method of the receiver, is refused with the field syntax that reads it
+(<code>vilan check --fix</code> rewrites it).</li>
+</ul>
+<p>The declaration has one shape, checked where it is written: <code>fun at&lt;U&gt;(self, key: Key&lt;T, U&gt;): R</code>, the receiver taken as <code>self</code> or <code>&amp;self</code> (not <code>&amp;mut self</code>:
+a chain’s next step reads through a call’s result, which is never a place; not
+<code>own self</code>, which would move the handle on a read that looks like a field), one
+plain key parameter whose field type is the method’s only type parameter, and
+<code>T</code> a struct or a type parameter of the impl. It labels a bodied method of an
+inherent <code>impl</code> on a struct — not a trait’s method or a trait impl’s — and a
+handle type has one: a second <code>[field_syntax]</code> method on the same struct is
+refused by name. The name of the method is the author’s; <code>at</code> is the
+convention.</p>
+<p>Keys have no identity key yet (<code>Key&lt;S, S&gt;</code>), so a handle at the ROOT of its
+state is its own type, whose <code>[field_syntax]</code> method starts a cursor:
+<code>fun at&lt;U&gt;(self, key: Key&lt;S, U&gt;): Cursor&lt;S, U&gt; { Cursor { root = self.state, key } }</code> on a <code>Root&lt;S&gt;</code>.</p>
+<p>std’s store handles read their fields through exactly this door: <code>Store</code>,
+<code>StoreSome</code>, <code>RemoteStore</code> and <code>RemoteStoreSome</code> each declare one
+<code>[field_syntax] fun field&lt;U&gt;(self, key: Key&lt;T, U&gt;)</code>, so <code>app.user.name</code> is
+<code>app.field(App.user).field(User.name)</code> (the <strong>Field syntax</strong> paragraph of
+<a href="store.html">std::store</a>). Their impls bound <code>T</code> by <code>StoreFields</code>, which
+<code>[derive(Storable)]</code> implements: a door whose impl bounds the struct it reads
+through refuses a struct that misses the bound at the member, quoting the
+first paragraph of the bound trait’s doc comment as the steer.</p>
+<h3 id="the-partial-door"><a class="header" href="#the-partial-door">The partial door</a></h3>
+<p>A handle may declare a second <code>[field_syntax]</code> method, its PARTIAL door,
+taking a <code>MaybeKey&lt;T, U&gt;</code> in place of the <code>Key&lt;T, U&gt;</code>. Field syntax then reads
+on past a partial step: the member before the step and the step itself are ONE
+key, handed to the partial door.</p>
+<pre><code class="language-vilan">import std::hash_map::HashMap;
+import std::shared::Shared;
+
+struct Device { label: str }
+enum Presence { Online(Device), Away(str, i32) }
+struct Profile { nick: Option&lt;str&gt;, presence: Presence, tags: List&lt;str&gt;, scores: HashMap&lt;str, i32&gt; }
+
+/// A cursor at a place that may not be there.
+struct Lens&lt;S, T&gt; { root: Shared&lt;S&gt;, key: MaybeKey&lt;S, T&gt; }
+
+impl Lens&lt;type S, type T&gt; {
+	fun get(self): Option&lt;T&gt; {
+		self.key.get(&amp;self.root.read())
+	}
+
+	[field_syntax]
+	fun at&lt;U&gt;(self, key: Key&lt;T, U&gt;): Lens&lt;S, U&gt; {
+		Lens { root = self.root, key = self.key.then(key.maybe()) }
+	}
+
+	[field_syntax]
+	fun maybe&lt;U&gt;(self, key: MaybeKey&lt;T, U&gt;): Lens&lt;S, U&gt; {
+		Lens { root = self.root, key = self.key.then(key) }
+	}
+}
+
+/// The root of the state, whose doors start a cursor.
+struct Root&lt;S&gt; { state: Shared&lt;S&gt; }
+
+impl Root&lt;type S&gt; {
+	[field_syntax]
+	fun at&lt;U&gt;(self, key: Key&lt;S, U&gt;): Lens&lt;S, U&gt; {
+		Lens { root = self.state, key = key.maybe() }
+	}
+
+	[field_syntax]
+	fun maybe&lt;U&gt;(self, key: MaybeKey&lt;S, U&gt;): Lens&lt;S, U&gt; {
+		Lens { root = self.state, key }
+	}
+}
+
+fun main() {
+	mut scores: HashMap&lt;str, i32&gt; = HashMap::new();
+	scores.insert("ada", 3);
+	let root = Root { state = Shared::new(Profile {
+		nick = Some("al"),
+		presence = Presence::Online(Device { label = "phone" }),
+		tags = ["a", "b"],
+		scores,
+	}) };
+	print(root.nick::Some.get());                   // Some("al")   root.maybe(Profile.nick::Some)
+	print(root.presence::Online.label.get());       // Some("phone")
+	print(root.presence::Away.1.get());             // None: the variant is not live
+	print(root.tags[1].get());                      // Some("b")    root.maybe(Profile.tags[1])
+	print(root.scores["ada"].get());                // Some(3)
+	print(root.scores["bob"].get());                // None
+}
+</code></pre>
+<p>The rule, for a receiver whose type has a partial door over the struct <code>T</code> its
+total door reads (both doors’ <code>T</code> the same struct at the receiver):</p>
+<ul>
+<li><strong>A variant step after a member</strong> (<code>h.nick::Some</code>, <code>h.presence::Away.1</code>,
+<code>h.depth::Some::Some</code>) reads as the partial door’s call with the member’s
+field and every variant step after it as one key literal:
+<code>h.maybe(Profile.presence::Away.1)</code>. Members after the steps read through
+the result’s own doors (<code>h.presence::Online.label</code> is
+<code>h.maybe(Profile.presence::Online).at(Device.label)</code>). R4’s syntax exactly,
+and the key literal’s rules for the step: a variant of the field’s enum that
+holds a value, a position for a payload of several slots.</li>
+<li><strong>A subscript after a member</strong> (<code>h.tags[i]</code>, <code>h.scores["ada"]</code>) on such a
+receiver is the door’s value step: <code>h.maybe(Profile.tags[i])</code>. ONE rule
+says when a subscript is a step: it is written directly on a field-syntax
+read whose receiver has a partial door. On a handle with no partial door a
+subscript indexes the total door’s result, as it always did (a door that
+answers a <code>List</code> is indexed).</li>
+<li><strong>What the door steps through, its bound says.</strong> Every partial step of a key
+literal handed to a partial door — written, or minted by field syntax — is
+held to the bounds the door’s impl puts on its key’s root <code>T</code>, at the type
+the step LEAVES: the door steps through each partial step as field syntax
+would. A step out of a type that misses the bound is refused where it is
+written, quoting the bound trait’s first doc paragraph as the steer. A door
+with no bound takes every step.</li>
+<li><strong>The receiver’s own members win</strong>, as for the total door: a field of the
+handle itself is a value (a variant step after it is a step on a value), and
+a method of the handle shadows a field it is named like.</li>
+<li>A handle type has at most one partial door beside its one total door: a
+second is refused by name. The shape is the total door’s, with the key a
+<code>MaybeKey&lt;T, U&gt;</code>.</li>
+</ul>
+<p>std’s store handles have one, <code>reach</code> (the <strong>Through a partial key</strong> section
+of <a href="store.html">std::store</a>): <code>app.owner::Some</code> is <code>app.reach(App.owner::Some)</code>,
+the handle <code>.some()</code> makes.</p>
+<h2 id="places-that-may-not-be-there-maybekey"><a class="header" href="#places-that-may-not-be-there-maybekey">Places that may not be there: <code>MaybeKey</code></a></h2>
+<p>A VARIANT STEP, <code>::Variant</code>, reaches into an <code>Option</code> or another enum’s
+payload: <code>Doc.title::Some</code> over <code>title: Option&lt;str&gt;</code> is a <code>MaybeKey&lt;Doc, str&gt;</code>.
+A payload of several slots is reached one slot at a time, by position:
+<code>Doc.shape::Rect.0</code>. The position may be left out of a one-slot payload
+(<code>Doc.shape::Circle</code> and <code>Doc.shape::Circle.0</code> are one key). Steps continue
+past a variant step — a field of the payload struct, another variant step —
+and a path with any variant step is partial: total then total is total,
+anything with a partial step is a <code>MaybeKey</code>.</p>
+<pre><code class="language-vilan">enum Shape { Circle(f64), Rect(f64, f64), Dot }
+struct User { name: str, age: i32 }
+struct Doc { title: Option&lt;str&gt;, owner: Option&lt;User&gt;, shape: Shape }
+
+fun main() {
+	mut d = Doc {
+		title = Some("a"),
+		owner = Some(User { name = "ada", age = 3 }),
+		shape = Shape::Rect(1.0, 2.0),
+	};
+	print(Doc.title::Some.get(&amp;d));             // Some("a")
+	print(Doc.shape::Circle.get(&amp;d));           // None: another variant
+	print(Doc.owner::Some.age.put(&amp;mut d, 4));  // true
+	print(Doc.shape::Rect.1.change(&amp;mut d, |h| {
+		h = *h * 10.0;
+	}));                                         // true
+	d.title = None;
+	print(Doc.title::Some.put(&amp;mut d, "b"));    // false: put never creates
+	print(d.title);                             // None
+}
+</code></pre>
+<p>A <code>MaybeKey</code> has no <code>s[k]</code>: its place is not always there, so it is reached
+by CONTINUATION, and each form answers whether the place was there.</p>
+<ul>
+<li><code>k.get(&amp;s)</code> copies the place out as an <code>Option&lt;F&gt;</code>.</li>
+<li><code>k.view(&amp;s, |place| ..)</code> lends <code>place: &amp;F</code> to the closure when the place is
+there.</li>
+<li><code>k.change(&amp;mut s, |place| ..)</code> lends <code>place: &amp;mut F</code>, to write in place.</li>
+<li><code>k.put(&amp;mut s, value)</code> is <code>change</code> with an assignment. It never creates a
+missing place: a <code>None</code> stays <code>None</code>, another variant stays as it was.</li>
+</ul>
+<p>A variant step is refused by name where it names no place: an unknown
+variant (with a near spelling), a UNIT variant (<code>Doc.shape::Dot</code> holds no
+value; test for it with <code>is Shape::Dot</code>), a multi-slot payload without its
+position or with one out of range, a field that is no enum (<code>Doc.n::Some</code>
+over an <code>i32</code>), and a variant step on a VALUE (<code>d.title::Some</code>, where <code>d</code> is
+a binding: test a value’s variant with <code>is</code> or <code>match</code>). A key is rooted at a
+struct: an enum’s name does not root one (<code>Shape::Rect.0</code> is no key).</p>
+<p><strong>Composition.</strong> <code>then</code> composes either kind: <code>Key</code> then <code>Key</code> is a <code>Key</code>, and
+any partial half makes a <code>MaybeKey</code>. A total key LITERAL is a <code>MaybeKey</code> where
+one is expected, so <code>partial.then(User.age)</code> needs nothing more; a total key
+held in a value becomes one with <code>k.maybe()</code>, and <code>Key::then</code> takes a total
+key (<code>k.maybe().then(partial)</code> composes a held total key with a partial
+one). <code>k.some()</code>, on a key of either kind whose field is an <code>Option&lt;T&gt;</code>, is
+the key of its <code>Some</code> payload, for generic code:</p>
+<pre><code class="language-vilan">struct User { name: str }
+struct Doc { owner: Option&lt;User&gt; }
+
+fun payload&lt;S, T&gt;(key: Key&lt;S, Option&lt;T&gt;&gt;, subject: &amp;S): Option&lt;T&gt; {
+	key.some().get(subject)
+}
+
+fun main() {
+	let d = Doc { owner = Some(User { name = "ada" }) };
+	print(payload(Doc.owner, &amp;d).map(|user| user.name));              // Some("ada")
+	print(Doc.owner.some().then(User.name) == Doc.owner::Some.name);   // true
+}
+</code></pre>
+<p><strong>Identity.</strong> A <code>MaybeKey</code> compares, hashes and debugs by its path, as a
+total key does, and the laws K3 to K5 hold for it: keys with equal paths
+reach the same place, and keys where neither path starts with the other
+reach disjoint places — the slots of one variant (<code>::Rect.0</code>, <code>::Rect.1</code>)
+among them, and different variants (<code>::Rect.0</code>, <code>::Circle</code>). A variant step’s <code>name()</code>
+is written as the literal writes it: <code>"shape::Rect.0"</code>, <code>"title::Some"</code>,
+<code>"owner::Some.name"</code> (the position only for a payload of more than one
+slot). Its <code>KeyStep</code> names the variant, <code>index()</code> is the variant’s position
+in its enum, <code>position()</code> the payload slot, and <code>may_miss()</code> is true.</p>
+<p><strong>Cost.</strong> A literal is one constant, as a <code>Key</code>’s is. On the JS backend a
+continuation through a key LITERAL is a call of one function per literal and
+continuation, whose body is the <code>match</code> the literal spells (a tag test per
+variant step), so <code>get</code> and <code>put</code> through a literal cost what the
+hand-written <code>match</code> does; a key held in a value walks its steps at run
+time. Natively a <code>MaybeKey</code> carries two projections answering <code>Option</code>; a
+literal’s are plain functions, one <code>match</code> per variant step, and <code>then</code>
+shares one allocation as <code>Key</code>’s does. <code>view</code> and <code>change</code> take a closure,
+which costs what a closure costs. The continuations keep nothing they are
+handed, so the closure may capture a view.</p>
+<p>A handle’s total <code>[field_syntax]</code> door takes a <code>Key</code>; a variant step written
+through a handle that has no PARTIAL door (<code>handle.title::Some</code>) is a step on
+the read’s VALUE, and refused as one. A partial door is below.</p>
+<h2 id="steps-that-hold-a-value-lists-and-maps"><a class="header" href="#steps-that-hold-a-value-lists-and-maps">Steps that hold a value: lists and maps</a></h2>
+<p>A VALUE STEP, <code>[..]</code> after a key’s step, reaches into the collection that
+step reached: a <code>List</code>’s or a fixed array’s POSITION (a <code>usize</code>), or a
+<code>HashMap</code>’s ENTRY (the map’s key type). The bracket is any expression,
+evaluated once where the literal is written, and the key holds its value.
+Either step may miss, so the literal is a <code>MaybeKey</code>; steps continue past
+it.</p>
+<pre><code class="language-vilan">import std::hash_map::HashMap;
+
+struct Row { name: str, note: Option&lt;str&gt; }
+struct Doc { rows: List&lt;Row&gt;, scores: HashMap&lt;str, i32&gt;, grid: [i32; 4] }
+
+fun main() {
+	mut scores: HashMap&lt;str, i32&gt; = HashMap::new();
+	scores.insert("ada", 3);
+	mut d = Doc { rows = [Row { name = "a", note = Some("n") }], scores, grid = [1, 2, 3, 4] };
+	mut at: usize = 0;
+	let first = Doc.rows[at].name;       // holds 0
+	at = 5;
+	print(first.get(&amp;d));                 // Some("a")
+	print(Doc.rows[at].name.get(&amp;d));     // None: past the end
+	print(Doc.rows[0].note::Some.get(&amp;d)); // Some("n")
+	print(Doc.scores["ada"].change(&amp;mut d, |s| {
+		s += 1;
+	}));                                   // true
+	print(Doc.scores["bo"].put(&amp;mut d, 9)); // false: nothing is inserted
+	print(Doc.grid[3].put(&amp;mut d, 40));     // true
+	print(d.scores.len());                 // 1
+	print(Doc.scores["ada"].name());       // scores["ada"]
+}
+</code></pre>
+<ul>
+<li><strong>A position, never an item.</strong> <code>Doc.tags[2]</code> names whatever sits at 2. It
+misses past the end. A row that follows its item across an insert is the
+lens’s slot, a different thing.</li>
+<li><strong>An entry by its key’s hash.</strong> The step holds <code>key.hash()</code>, the map’s own
+lookup, so a struct key with a hand-written <code>Hashable</code> reaches the entry
+any key hashing the same does. It misses where the map holds no such key.</li>
+<li><strong>Nothing is created.</strong> <code>put</code> past the end pushes nothing, <code>put</code> under an
+absent key inserts nothing, and a miss never panics (unlike <code>list[i]</code>). An
+inserting step is not part of this stage.</li>
+<li><strong>Only in a literal’s path.</strong> <code>d.tags[1]</code> on a VALUE is the ordinary
+subscript. On a key HELD in a value, the step is a method: <code>k.at(i)</code> where
+the key’s field is a <code>List</code> or a fixed array, <code>k.entry(key)</code> where it is a
+<code>HashMap</code>, on a <code>Key</code> or a <code>MaybeKey</code>, for generic code:</li>
+</ul>
+<pre><code class="language-vilan">import std::hash_map::HashMap;
+
+struct Doc { tags: List&lt;str&gt;, scores: HashMap&lt;str, i32&gt; }
+
+fun nth&lt;S&gt;(key: Key&lt;S, List&lt;str&gt;&gt;, at: usize, subject: &amp;S): Option&lt;str&gt; {
+	key.at(at).get(subject)
+}
+
+fun main() {
+	let d = Doc { tags = ["a", "b"], scores = HashMap::new() };
+	print(nth(Doc.tags, 1, &amp;d));                              // Some("b")
+	print(Doc.tags.at(1) == Doc.tags[1]);                     // true
+	print(Doc.scores.entry("ada") == Doc.scores["ada"]);      // true
+}
+</code></pre>
+<p><strong>Identity.</strong> A position step is its index, an entry step its key’s <code>Hash</code>;
+a position and an entry are never the same step. <code>Doc.tags[1]</code> and
+<code>Doc.tags[2]</code> are disjoint places, and <code>Doc.rows[1].name</code> starts with
+<code>Doc.rows[1]</code> and with <code>Doc.rows</code>. <code>name()</code> spells a position as written,
+<code>tags[2]</code>, and an entry by its key’s <code>Hash</code> as JSON text, <code>scores["ada"]</code>,
+<code>by_n[7]</code> (a struct key’s canonical text is quoted, <code>by_id["[1]"]</code>), since
+the key itself is not kept. <code>Debug</code> writes the whole key, <code>Doc.rows[0].name</code>.
+A value step’s <code>KeyStep</code> has <code>owner()</code> and <code>name()</code> empty, <code>index()</code> the
+position (<code>0</code> for an entry), <code>position()</code> <code>None</code>, and <code>may_miss()</code> true.</p>
+<p><strong>Refusals</strong>, each saying the rule and the fix: a position that is no
+<code>usize</code> (with the conversion), an entry key of another type than the map’s,
+an array position the type proves out of range, a value step into anything
+but a <code>List</code>, a fixed array or a <code>HashMap</code> (a <code>HashSet</code>, a tuple, a reactive
+cell, a struct, a scalar: no library defines steps of its own), a map keyed
+by a resource, an entry step under a generic root whose map key is the
+root’s parameter (step with <code>.entry(key)</code> where the type is known), and <code>[..]</code>
+on a key held in a value (with <code>.at(i)</code> and <code>.entry(key)</code>).</p>
+<p><strong>Cost.</strong> A literal holding a value step is no constant: it is built where it
+is written, one array of its steps (its constant steps shared) on the JS
+backend. A continuation through such a literal calls one emitted accessor per
+literal SHAPE with the step values as arguments — <code>Doc.tags[1].get(&amp;d)</code> and
+<code>Doc.tags[i].get(&amp;d)</code> share one — which tests the length, or looks the hash
+up in the map’s table, before it descends; no key value is read. Natively the
+literal’s access is one shared allocation holding its two projections, which
+capture the position or the hash.</p>
+<h2 id="keys-from-run-time-data-anykey"><a class="header" href="#keys-from-run-time-data-anykey">Keys from run-time data: <code>AnyKey</code></a></h2>
+<p>A key from a string, the wire or a URL has no static field type. <code>AnyKey&lt;S&gt;</code>
+is a path known to name a place of <code>S</code>: <code>parse</code> reads the text <code>name()</code> writes,
+<code>all()</code> lists the fields, and <code>typed&lt;F&gt;()</code> turns it back into the typed key of
+its path, which is the key the literal of that path is — it compares equal to
+it and reaches the same place, through <code>s[k]</code>, <code>&amp;mut s[k]</code>, a <code>[field_syntax]</code>
+door or a store handle. It lives in <code>std::key::erased</code>, imported by name:</p>
+<pre><code class="language-vilan">import std::key::erased::AnyKey;
+
+struct Meta { owner: str, stars: i32 }
+struct Task { title: str, meta: Meta, tags: List&lt;str&gt; }
+
+fun main() {
+	mut task = Task { title = "a", meta = Meta { owner = "ada", stars = 1 }, tags = ["x", "y"] };
+	let key = AnyKey&lt;Task&gt;::parse("meta.owner").unwrap();
+	match key.typed&lt;str&gt;() {
+		Some(let owner) =&gt; task[owner] = "bo",
+		None =&gt; {},
+	}
+	print(task.meta.owner);                                      // bo
+	print(key.typed&lt;i32&gt;() is None);                             // true: not an `i32`
+	print(AnyKey&lt;Task&gt;::parse("meta.nobody") is None);           // true
+	for field in AnyKey&lt;Task&gt;::all() {
+		print(field.name());                                     // title, meta, tags
+	}
+	let tag = AnyKey&lt;Task&gt;::parse("tags[1]").unwrap().maybe_typed&lt;str&gt;().unwrap();
+	print(tag.get(&amp;task));                                       // Some("y")
+	print(tag == Task.tags[1]);                                  // true
+}
+</code></pre>
+<ul>
+<li><strong>What <code>parse</code> reads.</strong> Exactly the spellings <code>name()</code> writes: fields joined
+with <code>.</code>, <code>::Variant</code> (with <code>.slot</code> for a payload of more than one slot),
+<code>[2]</code> for a position, and <code>["ada"]</code> for an entry — the JSON text of the
+entry’s key <code>Hash</code>, which is what the step holds and what the map is looked up
+by. So an entry under a struct key (<code>by_id["[1,\"x\"]"]</code>) reads back too, as
+the same step. Any other text is <code>None</code>, including a place under another
+spelling (<code>tags[02]</code>, <code>by_n[7.0]</code>), so <code>AnyKey&lt;S&gt;::parse(text)</code> answers a key
+whose <code>name()</code> is <code>text</code>.</li>
+<li><strong>What it refuses.</strong> A name that is no field, a variant with no payload or a
+slot past the payload, a position past a fixed array’s length, an <code>[internal]</code>
+std field, any step into a resource, an external type or a tuple, an entry of
+a kind the map’s key type never makes (a number under a <code>str</code> map; a type the
+program declares may hash to any kind, so its map takes each), and the entry
+<code>null</code>: a <code>NaN</code> and an infinite float key both spell it, so it names no one
+entry.</li>
+<li><strong>Partial paths.</strong> <code>typed&lt;F&gt;()</code> answers only for a TOTAL path (field steps);
+<code>maybe_typed&lt;F&gt;()</code> answers for any path ending at an <code>F</code>, a total one
+included.</li>
+<li><strong>Generic code.</strong> <code>AnyKey&lt;T&gt;</code> and <code>typed&lt;F&gt;</code> read the root and field types at
+each instance, on both backends.</li>
+</ul>
+<h2 id="keys-on-the-wire-and-in-stored-data"><a class="header" href="#keys-on-the-wire-and-in-stored-data">Keys on the wire and in stored data</a></h2>
+<p>With <code>std::key::erased</code> imported, <code>Key&lt;S, F&gt;</code>, <code>MaybeKey&lt;S, F&gt;</code> and <code>AnyKey&lt;S&gt;</code>
+are <code>Wire</code> and <code>Json</code>. On the WIRE a key goes by its steps’ positions: a list of
+steps, each a list led by its kind — <code>[0, field]</code>, <code>[1, variant, slot]</code>,
+<code>[2, position]</code>, <code>[3, "hash as JSON"]</code> — and no owner or name rides, so
+<code>Task.meta.owner</code> is <code>[[0,1],[0,0]]</code> in JSON. A decode is untrusted input: every
+step is checked against <code>S</code>, a <code>Key&lt;S, F&gt;</code> must be total and end at an <code>F</code>, a
+<code>MaybeKey&lt;S, F&gt;</code> must end at an <code>F</code>, and anything else is a decode error, never a
+key to another place. A position rides the wire’s <code>i32</code> lane: one at or past
+2^31 - 1 (which no list holds) is written as <code>-1</code> and fails its decode, where
+wrapping would have named another position. The positions mean the same thing at both ends because
+the contract hash covers each struct’s fields in order with their types.</p>
+<p>In STORED DATA — a JSON file, a database row, a URL — a key is its <code>name()</code>, and
+reading it back is <code>parse</code> (then <code>typed</code>), so a renamed field fails loudly rather
+than reaching another one:</p>
+<pre><code class="language-vilan">import std::json::{ FromJson, Json, decode_json, encode_json };
+import std::key::erased::AnyKey;
+
+struct Meta { owner: str }
+struct Task { title: str, meta: Meta }
+
+[derive(Json)]
+struct View { sort: Key&lt;Task, str&gt; }
+
+fun main() {
+	print(encode_json(Task.meta.owner));                         // [[0,1],[0,0]]
+	let back: Key&lt;Task, str&gt; = decode_json("[[0,1],[0,0]]").unwrap();
+	print(back == Task.meta.owner);                              // true
+	let wrong: Result&lt;Key&lt;Task, str&gt;, str&gt; = decode_json("[[0,1]]");
+	print(wrong is Err(_));                                      // true: a `Meta`, not a `str`
+	print(View { sort = Task.title }.to_json());                 // {"sort":"title"}
+	print(View::from_json("{\"sort\":\"nobody\"}") is Err(_));  // true
+}
+</code></pre>
+<p>A program that puts a key on the wire without importing the module is told the
+one line it needs: <code>import std::key::erased;</code>.</p>
+<p><strong>Cost.</strong> Nothing for a program that does not import <code>std::key::erased</code>: the
+module loads only where it is imported. Where it is, each root type a program
+reads keys of from run-time data gets one table of its places (a constant on
+JS); natively the key <code>typed</code> answers carries an access that walks that table
+(one shared allocation per key), so a read through it costs a few dynamic steps
+where a literal’s is the field access itself.</p>
+<h2 id="a-structs-fields-as-a-family-keyfieldss"><a class="header" href="#a-structs-fields-as-a-family-keyfieldss">A struct’s fields as a family: <code>Key::fields&lt;S&gt;()</code></a></h2>
+<p><code>Key::fields&lt;S&gt;()</code> is the tuple of the struct <code>S</code>’s keys, one per field in
+declaration order: <code>Key::fields&lt;Task&gt;()</code> is <code>(Task.title, Task.done, Task.meta)</code>, of type <code>(Key&lt;Task, str&gt;, Key&lt;Task, bool&gt;, Key&lt;Task, Meta&gt;)</code>.
+Each element IS the literal of its field — it compares equal to it and reaches
+the same place through <code>s[k]</code>, <code>&amp;mut s[k]</code>, a <code>[field_syntax]</code> door or a store
+handle. Nothing is imported and nothing is declared for it: the compiler
+answers the call, so a program that never writes it pays nothing.</p>
+<p>Generic code walks a family it is HANDED. The family’s type is a mapped tuple
+of keys over the pack of field types, <code>(U in T: Key&lt;S, U&gt;)</code>, and the pack’s
+element bound is the per-field bound; a <code>for</code> over it checks its body once,
+with <code>key</code> a <code>Key&lt;S, U&gt;</code>:</p>
+<pre><code class="language-vilan">import std::compare::PartialEq;
+import std::debug::Debug;
+
+[derive(PartialEq)]
+struct Meta { owner: str }
+[derive(PartialEq)]
+struct Task { title: str, done: bool, meta: Meta }
+[derive(PartialEq)]
+struct One { only: i32 }
+struct Empty {}
+
+[derive(PartialEq, Debug)]
+struct Pair&lt;A&gt; { left: A, right: A }
+
+/// Field-wise equality, written once for every struct.
+fun fields_equal&lt;S, T: (..: PartialEq)&gt;(a: S, b: S, fields: (U in T: Key&lt;S, U&gt;)): bool {
+	for key in fields {
+		if a[key] != b[key] {
+			ret false;
+		}
+	}
+	true
+}
+
+/// A field-wise debug printer.
+fun debug_fields&lt;S, T: (..: Debug)&gt;(s: S, fields: (U in T: Key&lt;S, U&gt;)): str {
+	mut out = "";
+	for key in fields {
+		out = out + i"{key.name()}={s[key].debug()};";
+	}
+	out
+}
+
+fun main() {
+	let fields = Key::fields&lt;Task&gt;();
+	print(fields.0 == Task.title);                                  // true
+	let a = Task { title = "a", done = false, meta = Meta { owner = "ada" } };
+	mut b = a;
+	b[fields.1] = true;
+	print(fields_equal(a, b, fields));                               // false
+	print(fields_equal(One { only = 1 }, One { only = 1 }, Key::fields&lt;One&gt;())); // true
+	print(fields_equal(Empty {}, Empty {}, Key::fields&lt;Empty&gt;()));   // true
+	print(debug_fields(Pair { left = 1, right = 2 }, Key::fields&lt;Pair&lt;i32&gt;&gt;())); // left=1;right=2;
+}
+</code></pre>
+<ul>
+<li><strong>Every arity.</strong> An empty struct’s family is the empty tuple, and a
+one-field struct’s the one-slot tuple; a family parameter bounded <code>T: (..)</code>
+takes both. (<code>std::tuple</code>’s <code>Tuple</code> methods are for arity two or more.)</li>
+<li><strong>Generic structs</strong> are written with their arguments,
+<code>Key::fields&lt;Pair&lt;i32&gt;&gt;()</code>; inside <code>impl Pair&lt;type A&gt;</code> the family of
+<code>Self</code> (or <code>Pair&lt;A&gt;</code>) is <code>(Key&lt;Pair&lt;A&gt;, A&gt;, Key&lt;Pair&lt;A&gt;, A&gt;)</code>.</li>
+<li><strong>A concrete family is read by position</strong> (<code>fields.0</code>) or handed to a
+generic function: a <code>for</code> over a CONCRETE tuple is refused, as for any tuple.</li>
+<li><strong>Fields it holds.</strong> Every field a key literal can name: a tuple-typed or a
+closure-typed field, and a recursive struct’s. An <code>[internal]</code> std field is
+left out outside std, as <code>S.x</code> refuses it there; erased in order, the family
+is <code>AnyKey&lt;S&gt;::all()</code>.</li>
+<li><strong>Refused by name:</strong> a type parameter (a generic body cannot type its
+family: take it as a parameter, as above), a trait’s <code>Self</code> (the same
+steer), an enum, a resource or a struct holding one, an external type, a tuple, <code>List</code> and <code>HashMap</code>; and
+<code>Key::fields</code> used as a value, or called with a value argument or with other
+than one type argument.</li>
+</ul>
+<p><strong>Cost.</strong> None where it is not written. On JS a family is a tuple of the same
+hoisted constants its literals are; natively each element is the literal’s
+field projections. A <code>for</code> over a family is emitted per instance, one arm per
+position.</p>
+<h2 id="what-a-key-does-not-reach"><a class="header" href="#what-a-key-does-not-reach">What a key does not reach</a></h2>
+<p>A key’s FIELD steps reach the fields of structs the program declares; an
+<code>Option</code> or another enum is stepped into with a variant step, a <code>List</code>, a
+fixed array or a <code>HashMap</code> with a value step. A tuple position, a type
+parameter, a host (<code>external</code>) type or a resource is refused by name.</p>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="../std/traits.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="../std/cells.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="../std/traits.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="../std/cells.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="../elasticlunr-ef4e11c1.min.js"></script>
+        <script src="../mark-09e88c2c.min.js"></script>
+        <script src="../searcher-09f2665d.js"></script>
+
+        <script src="../clipboard-1626706a.min.js"></script>
+        <script src="../highlight-abc7f01d.js"></script>
+        <script src="../book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+        <script src="../theme/vilan-59df6fd7.js"></script>
+        <script src="../theme/picker-309f18e2.js"></script>
+
+
+
+    </div>
+    </body>
+</html>

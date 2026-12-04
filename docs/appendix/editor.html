@@ -36,10 +36,10 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-459d217c.js";
+            window.path_to_searchindex_js = "../searchindex-fff58928.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-5929b7c1.js"></script>
+        <script src="../toc-14932c84.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -427,7 +427,12 @@ The methods include the ones the receiver’s type inherits as <strong>trait
 defaults</strong> — <code>xs.iter().</code> offers the whole <code>Iterator</code> surface, not the one
 method <code>ListIterator</code>’s own <code>impl</code> block writes out, and a type that
 implements <code>Ord</code> offers <code>min</code>/<code>max</code>/<code>clamp</code> with the comparisons its
-supertraits provide.</li>
+supertraits provide. A method <strong>every type has</strong> — one of a trait
+implemented for all types by a blanket <code>impl type T with …</code>, such as
+<code>bind</code> or <code>store_diff</code> — is offered the way an <code>[internal]</code> name is: only
+once three characters of it are typed, sorted last, with a detail naming
+the trait. A blanket’s method that only some types have (<code>derive</code> on a
+flow) is offered as any other.</li>
 <li><strong>Inside a struct initializer</strong> — <code>Point { </code> — offers that struct’s
 <strong>fields</strong>, and nothing that is merely in scope: the one thing you are
 writing there is a field name. The fields you have already written drop out
@@ -715,7 +720,7 @@ to report prints <code>?</code> rather than a zero.</p>
         <script src="../book-609e4cb8.js"></script>
 
         <!-- Custom JS scripts -->
-        <script src="../theme/vilan-17fbd3e1.js"></script>
+        <script src="../theme/vilan-59df6fd7.js"></script>
         <script src="../theme/picker-309f18e2.js"></script>
 
 

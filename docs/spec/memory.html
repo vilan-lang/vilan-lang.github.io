@@ -36,10 +36,10 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-459d217c.js";
+            window.path_to_searchindex_js = "../searchindex-fff58928.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-5929b7c1.js"></script>
+        <script src="../toc-14932c84.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -299,7 +299,9 @@ derived <code>PartialEq</code> over an enum takes — is not a construction: not
 the match, so its patterns bind pieces of the places it names, and each capture
 copies (or shares, when nothing can write the place) exactly as a capture of
 that place alone would. A payload-less variant named bare (<code>None</code>) names no
-place at all: every use is a fresh value.</p>
+place at all: every use is a fresh value. A copy of an enum is a copy whatever
+its variants carry: after <code>let copy = level; set(&amp;mut level)</code> over <code>enum Level { Low, Mid, High }</code>, <code>copy</code> keeps its variant, through a field, an element, a
+capture, a return and a <code>&amp;mut self</code> write alike (B748).</p>
 <p>The return reads <strong>through</strong> a view to reach the place, because a returned
 expression can name storage without being a place: <code>fun grab(&amp;self): Inner { &amp;self.inner }</code> hands back a reference, and <code>fun get(h: &amp;Holder): (i32, i32) { peek(h) }</code> hands back what the <code>borrows</code> callee projected — which is <code>h</code>’s
 storage, named in the call. Both copy, exactly as the bare <code>self.inner</code> /
@@ -421,7 +423,10 @@ not cross an <code>await</code> (§6.6).</li>
 </ul>
 <p>Mutating through a view writes the viewed place; reading its value
 requires an explicit <code>*</code>. A view in <strong>value position</strong> (passed where a
-value is expected, used as an operator’s operand, or bound or ASSIGNED to a
+value is expected, used as an operator’s operand — a unary one, <code>!v</code> and
+<code>-v</code>, as much as a binary one and an i-string hole — read as a CONDITION:
+<code>if v</code>, <code>else if v</code>, <code>v then a else b</code>, a <code>for v</code> loop’s, a <code>match</code> leg’s
+<code>if v</code> guard, or bound or ASSIGNED to a
 value type — <code>out = v</code> as much as <code>let out: T = v</code>, and a view EXPRESSION
 alike: <code>out = &amp;a</code>, <code>out = inner(&amp;holder)</code> of a <code>borrows</code> function, or a
 branch of a value <code>if</code> handing either back — at a binding as at an
@@ -432,7 +437,15 @@ a silent coercion to the pointee (so the <code>(base, key)</code> representation
 scalar view can’t leak); write <code>*v</code> to copy the value out. A <em>scalar</em> here
 is any type whose runtime value is an immutable host value — the numbers,
 <code>str</code>, <code>bool</code> and a backed enum (types §5.3) — and a <code>match</code> or an <code>is</code> over
-a scalar view tests the value it reads, as over <code>*v</code>. A method call’s
+a scalar view tests the value it reads, as over <code>*v</code>. The refusal is for a
+view the expression NAMES: a view binding or parameter, a <code>&amp;place</code>, or a
+value <code>if</code>/<code>match</code>/block handing either back. A view it does not name is
+read through at the same positions, as <code>*</code> would read it, on every backend:
+the answer of a <code>borrows</code> call (<code>if flag(&amp;holder)</code> over <code>fun flag(holder: &amp;Holder): &amp;bool</code>, <code>count(&amp;holder) + 1</code>), and the argument a generic’s <code>T</code>
+takes beside an option holding a view, whose payload is read out where the
+option is consumed — <code>shelf.count(i).unwrap_or(&amp;0) + 1</code> over an
+<code>Option&lt;&amp;i32&gt;</code> adds to the payload or to the <code>0</code>. A by-value RETURN reads
+its view leaf through as well: that is the copy §6.5 describes. A method call’s
 RECEIVER is not a value position: <code>v.method(..)</code> reads through the view to
 the referent place, a scalar’s as an aggregate’s (<code>n.abs()</code> with <code>n: &amp;i32</code>,
 <code>s.len()</code> with <code>s: &amp;str</code>). A closure’s view
@@ -475,6 +488,14 @@ The parameter conventions:</p>
 </tbody>
 </table>
 </div>
+<p>A view parameter takes a view, never a bare value (there is no implicit
+borrow), and a <code>&amp;mut</code> parameter takes a <strong>writable</strong> one: <code>&amp;mut place</code>, a
+<code>&amp;mut</code> view binding or parameter passed on, or a <code>borrows</code> call answering
+<code>&amp;mut T</code>. A readonly view there is refused, whichever form it takes:
+<code>bump(&amp;x)</code> over <code>fun bump(a: &amp;mut i32)</code> is answered “write <code>&amp;mut x</code>”, and a
+<code>&amp;</code> view binding, a <code>&amp;</code> parameter, <code>&amp;holder.field</code> or a <code>borrows</code> call
+answering <code>&amp;T</code> are refused alike, at a <code>fun</code>’s, a method’s and a closure’s
+<code>&amp;mut</code> parameter (B684).</p>
 <p>The two columns are one rule read at two types, not two rules. <strong>A bare
 parameter is a loan; for data a loan is indistinguishable from a copy</strong> —
 nothing observes the difference, because the callee’s copy is private and a
@@ -495,6 +516,25 @@ an aggregate at body entry), with nothing visible to the caller. To
 mutate the <em>caller’s</em> value, use <code>&amp;mut</code>. <code>mut</code> combines with neither
 <code>own</code> nor a view — an <code>own</code> parameter is already the callee’s own storage
 and is writable without it, so <code>mut own x</code> is a parse error.</p>
+<p><strong>A key subscript is a field access.</strong> <code>s[k]</code>, for a struct key <code>k: Key&lt;S, F&gt;</code> (types §5.13), is the place <code>s.x</code> its key names, chosen at run time:
+every rule of this chapter reads it as that field access, rooted at <code>s</code>. A
+read copies the field (rule 1), a write needs a mutable root, <code>&amp;mut s[k]</code> is a
+view of the field — at a scalar field the <code>(base, key)</code> pair of the struct
+holding it and the field’s position, as <code>&amp;mut s.x</code> is — and a <code>borrows</code> return
+may hand it back (§6.5). Natively a view of <code>s[k]</code> is a Rust reference to the
+field, as one of <code>s.x</code> is. Where the key is held in a value, the analyses that
+ask which field a place is (rule 4’s disjointness, a lent place written by a
+later argument) count it as reaching ANY field of <code>s</code>. Natively that is also
+why a call handed two loans into one <code>s</code>, one of them <code>&amp;mut</code> and one through a
+held key, is refused by name: nothing shows the two places apart.</p>
+<p>A TUPLE key’s subscript (<code>t[k]</code>, <code>k: TupleKey&lt;T, U&gt;</code>, types §5.9) is the
+position <code>t.i</code> its key names, read the same way: a tuple key is always held in
+a value, so the analyses count <code>t[k]</code> as reaching ANY position of <code>t</code>, and the
+native backend refuses a call handed two loans into one tuple through one by
+name. A scalar element’s <code>&amp;mut t[k]</code> is the <code>(base, key)</code> pair of the tuple and
+the position’s flat offset, as <code>&amp;mut t.1</code> is. An element that is itself a tuple
+is no place of its own (tuples store flat), so a view of it or a write into it
+is refused by name; it is read and written whole.</p>
 <h2 id="64-rule-4--no-invalidating-mutation-under-a-live-view"><a class="header" href="#64-rule-4--no-invalidating-mutation-under-a-live-view">6.4 Rule 4 — no invalidating mutation under a live view</a></h2>
 <p>While a view of a place is live, mutations that would <strong>invalidate</strong> the
 view (replacing the aggregate that contains the place, removing the
@@ -535,6 +575,20 @@ it does for the copy in §6.1: <code>fun copy(&amp;self): Holder { self }</code>
 value — the return copies it out of the loan — and projects nothing, so its
 result is an ordinary owned binding (<code>mut c = h.copy()</code> is legal). Change the
 return type to <code>&amp;mut Holder</code> and the same body is a projection.</p>
+<p>Under a view return, a return leaf (the tail, each <code>ret</code>’s value, each arm of
+an <code>if</code> or <code>match</code> among them) that names a place — a binding, a field, a
+tuple position, an element, a <code>*v</code> — <strong>is</strong> the view of that place, exactly as
+if <code>&amp;place</code> / <code>&amp;mut place</code> were written: <code>fun title(t: &amp;mut Task): &amp;mut str { t.title }</code> is <code>&amp;mut t.title</code>, a view like any other, a scalar’s as an
+aggregate’s. It meets the same checks as the written form, so a leaf naming a
+local or a by-value parameter is refused as an escape, and a <code>&amp;mut</code> return
+naming a place under a readonly root is refused as a writable view of it.</p>
+<p>A <strong>generic</strong> view return is a view at every instantiation, and which kind is
+the instantiation’s: <code>fun same&lt;T&gt;(x: &amp;mut T): &amp;mut T borrows x { x }</code> at <code>T = i32</code> is a scalar’s view, so <code>same(&amp;mut n) = 2</code> writes <code>n</code> and <code>*same(&amp;mut n)</code>
+reads it, and at a struct it is the struct’s. A generic function has no value
+of its own (only a call instantiates it), so every caller knows the
+instantiation it reads, and the callee hands back that same view: on JS, the
+<code>(base, key)</code> pair exactly where the pointee is a scalar there, whether the
+leaf forwards a parameter, reaches into a generic container (<code>fun inner&lt;T&gt;(b: &amp;mut Box&lt;T&gt;): &amp;mut T borrows b { b.value }</code>), or is another generic call.</p>
 <p>That agreement is exact for a <strong>forwarded parameter</strong> and conservative for the
 other leaf shapes: a by-value return whose tail is <code>&amp;self.inner</code>, a <code>borrows</code>
 call, or a wrapped <code>Some(&amp;mut self.x)</code> still <em>projects</em> at the call site, even
@@ -1366,7 +1420,7 @@ first demand, at most once, memoize.</p>
         <script src="../book-609e4cb8.js"></script>
 
         <!-- Custom JS scripts -->
-        <script src="../theme/vilan-17fbd3e1.js"></script>
+        <script src="../theme/vilan-59df6fd7.js"></script>
         <script src="../theme/picker-309f18e2.js"></script>
 
 

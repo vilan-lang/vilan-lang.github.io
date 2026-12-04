@@ -36,10 +36,10 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-459d217c.js";
+            window.path_to_searchindex_js = "../searchindex-fff58928.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-5929b7c1.js"></script>
+        <script src="../toc-14932c84.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -576,6 +576,17 @@ type — the key from <code>whole.keys()</code> reads <code>cells.get(key)</code
 <code>SignalCell&lt;U&gt;</code> when <code>cells: (V in T: SignalCell&lt;V&gt;)</code>. Keys come only from
 <code>keys()</code>/<code>entries()</code>; the type is opaque, so a key always names a position
 its family has.</p>
+<p>A key has an identity and reaches its element in place (B711):</p>
+<pre><code class="language-vilan fragment">impl TupleKey&lt;type T, type U&gt; {
+	fun index(self): usize      // the position, from 0
+}
+// TupleKey&lt;T, U&gt; implements PartialEq, Hashable and Debug (`TupleKey(1)`):
+// equal when the positions are, and a HashMap / HashSet key.
+</code></pre>
+<p><code>t[key]</code> is the element as a place: <code>t[key] = v</code>, <code>t[key] += 1</code>,
+<code>t[key].x = v</code>, <code>&amp;t[key]</code>, <code>&amp;mut t[key]</code>, and a <code>borrows</code> return of it. An
+element that is itself a tuple is read and written whole (<code>t[key] = (1, 2)</code>);
+a view of one, or a write into one, is refused (types.md §5.9).</p>
 <p><code>map</code> is the comprehension spelled as a call: <code>t.map(|x| e)</code> IS <code>(x in t =&gt; e)</code>. It takes a closure literal — its body is checked once, with <code>x</code> at the
 element template — and answers the tuple of the body’s type per position;
 its signature above is a placeholder the compiler does not read. A <code>for</code>
@@ -636,7 +647,7 @@ over <code>entries()</code> binds each <code>(key, value)</code> the same way:</
         <script src="../book-609e4cb8.js"></script>
 
         <!-- Custom JS scripts -->
-        <script src="../theme/vilan-17fbd3e1.js"></script>
+        <script src="../theme/vilan-59df6fd7.js"></script>
         <script src="../theme/picker-309f18e2.js"></script>
 
 

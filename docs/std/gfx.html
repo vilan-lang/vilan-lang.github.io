@@ -36,10 +36,10 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-459d217c.js";
+            window.path_to_searchindex_js = "../searchindex-fff58928.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-5929b7c1.js"></script>
+        <script src="../toc-14932c84.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -581,6 +581,22 @@ fun main() {
 }
 main();
 </code></pre>
+<h2 id="diagnostics"><a class="header" href="#diagnostics">Diagnostics</a></h2>
+<p>Three environment variables, read by the native host and never by the program,
+change nothing a program can observe. <code>VILAN_GFX_REPORT=1</code> prints a report to
+stderr: when a window opens, the GPU adapter it runs on (name, vendor, device
+type, backend, driver), the surface’s format and present mode, and the window’s
+size, scale factor and monitor; a line for each scale-factor change, each
+surface the window system declared outdated or lost, and each resize (at most
+four a second); and when the program ends, the frames presented and the count,
+median, 95th percentile and maximum of each part of a frame in microseconds
+(layout, paint, the frame callback, encode, submit, waiting for the surface,
+present, and the interval between frames that were asked for back to back).
+<code>WGPU_BACKEND</code> picks the graphics API (<code>vulkan</code>, <code>dx12</code>, <code>metal</code> or <code>gl</code>) instead
+of the system’s default, and <code>WGPU_DEBUG=1</code> names every GPU object for a frame
+debugger.</p>
+<pre><code class="language-sh">VILAN_GFX_REPORT=1 vilan run --backend rust .
+</code></pre>
 <h2 id="not-here-yet"><a class="header" href="#not-here-yet">Not here yet</a></h2>
 <p>Icons as <code>std::ui</code> elements (gfx-path.md), more than one window, rotation, text
 editing beyond typed text, input methods, and publishing accessibility to the
@@ -641,7 +657,7 @@ under which no window loop would run.</p>
         <script src="../book-609e4cb8.js"></script>
 
         <!-- Custom JS scripts -->
-        <script src="../theme/vilan-17fbd3e1.js"></script>
+        <script src="../theme/vilan-59df6fd7.js"></script>
         <script src="../theme/picker-309f18e2.js"></script>
 
 

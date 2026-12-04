@@ -36,10 +36,10 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-459d217c.js";
+            window.path_to_searchindex_js = "../searchindex-fff58928.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-5929b7c1.js"></script>
+        <script src="../toc-14932c84.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -250,7 +250,8 @@ export      = { lead-attribute }   (* the item's own prefix, in THE order below 
 lead-attribute = deprecated-label | internal-label | hint-label | platform-attr
                | resource-attr | extern-attr | "[" "must_use" "]"
                | "[" "track_caller" "]" | "[" "rpc" "]"
-               | "[" "trait_only" "]" | "[" "element" "]" | derive-attr | service-attr
+               | "[" "trait_only" "]" | "[" "element" "]" | "[" "field_syntax" "]"
+               | derive-attr | service-attr
                | client-service-attr | macro-attr ;
 </code></pre>
 <p><code>import</code> brings names from another module into scope; <code>use</code> brings names
@@ -287,8 +288,8 @@ macro attribute (among themselves, as written);</li>
 <li>the checks — <code>[must_use]</code>, then <code>[track_caller]</code>, then <code>[rpc]</code>, then
 <code>[trait_only]</code>;</li>
 <li>the fence — <code>[platform(..)]</code>;</li>
-<li>the class — <code>[resource]</code> on a type, <code>[element]</code> on a function (no
-declaration takes both).</li>
+<li>the class — <code>[resource]</code> on a type, <code>[element]</code> on a free function,
+<code>[field_syntax]</code> on a method (no declaration takes two).</li>
 </ol>
 <p>So <code>[derive(Wire)]</code> ⏎ <code>export struct Handle { … }</code>, <code>[platform("browser")]</code>
 ⏎ <code>export impl …</code>, <code>[deprecated("use g")]</code> ⏎ <code>[must_use]</code> ⏎ <code>export async fun f()</code>, <code>[deprecated("use b")] export import a::b as c;</code>, and <code>async macro fun</code> (B524). A head written in another order is read exactly as if written
@@ -364,6 +365,7 @@ together and leave a trailing separator where it was.</p>
            [ "[" "rpc" "]" ] [ "[" "trait_only" "]" ]
            [ "[" "platform" "(" STRING { "," STRING } [ "," ] ")" "]" ]
            [ "[" "element" "]" ]             (* a free, bodied, parameterless fun: §3.6's typed element *)
+           [ "[" "field_syntax" "]" ]        (* a bodied method of an inherent impl: types.md §5.13's handle door *)
            [ "async" ] [ "external" ]
            "fun" MEMBER [ generic-params ]   (* IDENT unless an impl/trait member *)
            "(" [ parameter { "," parameter } [ "," ] ] ")"
@@ -673,8 +675,10 @@ attribute names (<code>derive</code>, <code>service</code>, <code>client_service
 <code>element</code>) are not available as user macro-attribute names.</p>
 <p><code>[reactive(..)]</code> is a field’s store knobs, read by <code>[derive(Storable)]</code>
 (<code>std::reactive::store</code>) and by nothing else: <code>coarse</code> makes the field one slot,
-compared whole, and <code>name = "x"</code> generates its projection as <code>x()</code>. The
-<code>name</code> must be an identifier. It may stand on either side of <code>[expose]</code>.</p>
+compared whole. <code>name = "x"</code> still parses (it must be an identifier), and the
+derive refuses it on a struct field: it renamed a field’s projection until
+v0.56, and a store handle reads every field through one <code>[field_syntax]</code> door
+(B711 S2b). It may stand on either side of <code>[expose]</code>.</p>
 <p><code>[service(..)]</code> and <code>[client_service]</code> may be written in either order
 on one struct; a struct carrying both is peer-to-peer and expands
 once (<code>proposal/transport-rpc.md</code> §9.3). <code>http</code> in <code>[service(..)]</code> is a
@@ -774,7 +778,8 @@ postfix = "." member                     (* span-adjacent: `.` then the member *
                                           (* direct call on the chain result *)
         | "?." member                    (* lift link, §5.10 *)
         | "?"                            (* expression lift, §5.10 *)
-        | "as" ascribed-type ;           (* ascription, §5.8 *)
+        | "as" ascribed-type             (* ascription, §5.8 *)
+        | variant-step ;                 (* a key's variant step, §3.6 below *)
 ascribed-type = type ;   (* every generic list in it span-adjacent, below *)
 
 atom    = literal | IDENT | IDENT generic-args | struct-init
@@ -832,6 +837,39 @@ BEFORE each dot — <code>value</code> on one line, <code>.name()</code> opening
 the rule leaves exactly as it was. A space on the dot’s own line is refused
 with the member still read; a line break after the dot takes nothing from
 the next line.</p>
+<p>A <strong>key expression</strong> is a member access whose subject names a struct TYPE
+rather than a value: <code>Task.title</code>, a path <code>Task.meta.owner</code>, or a root written
+through its module, <code>model::Task.title</code> (B711). The grammar is the member
+access’s own; name resolution decides. Where the subject’s name resolves to a
+value — a binding, a parameter, a module binding — the access is the ordinary
+field read, so no program that names a value changes meaning (R9); where it
+resolves to a struct declaration, the access is a key of type <code>Key&lt;S, F&gt;</code>
+(types §5.13). A member written after a key expression continues its path: it
+names a field of the field type, never a member of <code>Key</code> (<code>Task.title.name()</code>
+is a method call on the key; <code>Task.title.erased</code> is a step into <code>str</code>, and
+refused). The generic arguments of a key’s root are not written —
+<code>Pair&lt;i32&gt;.left</code> reads <code>&lt;</code> as a comparison — they come from the expected type.</p>
+<p>A <strong>variant step</strong> (B711 S3a) continues a key’s path into an <code>Option</code> or an
+enum’s payload: <code>::</code> and a variant’s name, then optionally its payload
+position, <code>Doc.title::Some</code>, <code>Doc.shape::Rect.0</code>:</p>
+<pre><code class="language-text">variant-step = "::" MEMBER [ "." NUMBER ] ;   (* only after a member, a variant step or a subscript *)
+</code></pre>
+<p>It is admitted only directly after a member (<code>.name</code>, <code>.0</code>), another
+variant step or a subscript (B711 S3b: <code>Doc.notes[i]::Some</code>, a variant step
+past a value step), so a <code>::</code> path stays the base’s (<code>a::b::C</code>, written
+before any postfix) and <code>::</code> after any other postfix (<code>f()::x</code>) is still the
+parse error it was; no program changes meaning. The name must start on the <code>::</code>’s
+line (E142’s rule). The position is an integer literal against its dot, with
+no fraction and no suffix, folded into the step. Name resolution decides the
+rest: on a key literal’s path the step is a key step (types §5.13); after a
+field-syntax read through a handle with a partial door it is that door’s key
+step (B711 S3c, types §5.13); on any other value it is refused. A half-typed <code>Doc.title::</code> parses with an empty name, so
+the subject still analyzes and completion offers the variants.</p>
+<p>A key’s VALUE step (B711 S3b), <code>Doc.tags[i]</code>, <code>Doc.scores["ada"]</code>, is the
+ordinary subscript postfix: no new syntax. Name resolution makes it a step
+when its subject is a key literal’s path, or a field-syntax read through a
+handle with a partial door (B711 S3c); any other subscript keeps its
+meaning.</p>
 <p><code>Name&lt;Args&gt;</code> is read as a generic path head only when <code>::</code> immediately
 follows (<code>List&lt;str&gt;::new()</code>); otherwise <code>&lt;</code> is a comparison. A fixed-array
 type heads a path the same way (A171): <code>[i32; 3]::default()</code>,
@@ -1357,7 +1395,7 @@ catch-all.</p>
         <script src="../book-609e4cb8.js"></script>
 
         <!-- Custom JS scripts -->
-        <script src="../theme/vilan-17fbd3e1.js"></script>
+        <script src="../theme/vilan-59df6fd7.js"></script>
         <script src="../theme/picker-309f18e2.js"></script>
 
 

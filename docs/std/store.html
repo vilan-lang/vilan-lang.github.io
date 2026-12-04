@@ -36,10 +36,10 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-459d217c.js";
+            window.path_to_searchindex_js = "../searchindex-fff58928.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-5929b7c1.js"></script>
+        <script src="../toc-14932c84.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -188,13 +188,14 @@ implements: <a href="reactive.html">std::reactive</a>.</p>
 <tr><th>Item</th><th>Kind</th><th>One line</th></tr>
 </thead>
 <tbody>
-<tr><td><code>[derive(Storable)]</code></td><td>derive</td><td>a struct’s or an enum’s store surface: its diff and one projection per field</td></tr>
-<tr><td><code>Store&lt;T&gt;</code></td><td>struct</td><td>a root plus a path: a <code>Source&lt;T&gt;</code> and a <code>Signal&lt;T&gt;</code>, the root and every projection alike</td></tr>
+<tr><td><code>[derive(Storable)]</code></td><td>derive</td><td>a struct’s or an enum’s store surface: its diff, and for a struct the opt-in to field syntax</td></tr>
+<tr><td><code>Store&lt;T&gt;</code></td><td>struct</td><td>a root plus a path: a <code>Source&lt;T&gt;</code> and a <code>Signal&lt;T&gt;</code>, the root and every handle below it alike</td></tr>
 <tr><td><code>Store::new(value)</code></td><td>constructor</td><td>a root holding <code>value</code></td></tr>
 <tr><td><code>StoreSome&lt;P&gt;</code></td><td>struct</td><td>a handle <em>through</em> an <code>Option</code> (or an enum variant): a <code>Source&lt;Option&lt;P&gt;&gt;</code> plus <code>patch</code></td></tr>
 <tr><td><code>StoreFlag</code></td><td>struct</td><td>a discriminant as a read-only <code>Source&lt;bool&gt;</code> (<code>is_some()</code>, <code>is_online()</code>)</td></tr>
+<tr><td><code>app.user</code>, <code>.field(key)</code></td><td>on a struct handle</td><td>the handle on a field (or a path of fields), through the handle’s one <code>[field_syntax]</code> door</td></tr>
+<tr><td><code>app.nick::Some</code>, <code>app.scores["ada"]</code>, <code>.reach(key)</code></td><td>on a handle</td><td>the <code>StoreSome</code> on a place that may not be there, through the handle’s partial door — the handle <code>.some()</code>, a variant’s handle or <code>.at(k).some()</code> makes</td></tr>
 <tr><td><code>[reactive(coarse)]</code></td><td>field attribute</td><td>the field is one slot, compared whole</td></tr>
-<tr><td><code>[reactive(name = "..")]</code></td><td>field attribute</td><td>the name the field’s projection is generated under</td></tr>
 <tr><td><code>when_live(handle, body)</code></td><td><code>std::web::ui</code></td><td>a variant as content: rebuilt only when the variant changes, the payload’s <code>Store&lt;P&gt;</code> in hand</td></tr>
 <tr><td><code>when_remote_live(handle, body)</code></td><td><code>std::web::remote</code></td><td><code>when_live</code> for a mirrored store’s handle (<code>RemoteStoreSome&lt;P&gt;</code>), the payload’s <code>RemoteStore&lt;P&gt;</code> in hand</td></tr>
 <tr><td><code>.at(key)</code></td><td>on a <code>HashMap</code> field</td><td>one key’s value as a <code>Store&lt;Option&lt;V&gt;&gt;</code> that wakes for that key only</td></tr>
@@ -223,29 +224,30 @@ struct User {
 
 fun main() {
 	let user = Store::new(User { name = "Alice", address = Address { city = "Oslo", zip = "0150" } });
-	let city: Store&lt;str&gt; = user.address().city();   // a handle, not a value
+	let city: Store&lt;str&gt; = user.address.city;   // a handle, not a value
 	let page = Owner::new();
 	run_with_owner(page, || {
-		user.name().effect(|name| print(i"name: {name}"));
+		user.name.effect(|name| print(i"name: {name}"));
 		city.effect(|now| print(i"city: {now}"));
 	});
-	city.set("Bergen");                               // prints "city: Bergen" — and not the name
-	print(user.address().zip().get());                // 0150
+	city.set("Bergen");                           // prints "city: Bergen" — and not the name
+	print(user.address.zip.get());                // 0150
 	page.dispose();
 }
 </code></pre>
 <p><code>Store::new(value)</code> makes a ROOT and hands back the handle to it. Every field
-of a derived type is a projection — another <code>Store</code>, cut from its parent:
-<code>user.address().city()</code> is a <code>Store&lt;str&gt;</code>. A projection reads, writes,
-subscribes and projects further exactly as the root does, so there is one type
-for both.</p>
+of a derived struct is reached the way the value spells it: <code>user.address.city</code>
+is a <code>Store&lt;str&gt;</code>, another handle cut from its parent. A handle below the root
+reads, writes, subscribes and reaches further exactly as the root does, so there
+is one type for both.</p>
 <p>The value lives in the root, in place. <code>get()</code> copies out only the value at the
 handle’s path — a read of <code>city</code> copies the city, never the whole user — and
 <code>set(v)</code> assigns in place through the root.</p>
-<p><strong>Field syntax.</strong> A field reads the way the value spells it: on a <code>Store&lt;T&gt;</code>
-(and on a <code>StoreSome&lt;T&gt;</code>, below) a member that names a field of <code>T</code> is that
-field’s projection, so <code>user.address.city</code> is <code>user.address().city()</code> — the
-same handle, written without the calls:</p>
+<p><strong>Field syntax.</strong> Each handle type has one door, the <code>[field_syntax]</code> method
+<code>field</code>, which takes a <a href="key.html">key</a>: <code>user.address</code> is <code>user.field(User.address)</code>,
+and <code>user.address.city</code> is <code>user.field(User.address).field(Address.city)</code>. A
+PATH key reaches the same handle in one call — <code>user.field(User.address.city)</code> is
+the same slot, wakes the same subscribers and reads the same place as the chain:</p>
 <pre><code class="language-vilan">import std::reactive::{ Signal, Source };
 import std::reactive::store::{ Storable, Store };
 
@@ -262,19 +264,27 @@ struct User {
 
 fun main() {
 	let user = Store::new(User { name = "Alice", address = Address { city = "Oslo" } });
-	user.address.city.set("Bergen");     // the handle `user.address().city()` is
-	print(user.address.city.get());      // Bergen
+	user.address.city.set("Bergen");
+	print(user.field(User.address.city).get());      // Bergen: the same handle
+	print(user.address.city.identity() == user.field(User.address.city).identity());   // true
 }
 </code></pre>
 <p>A field read is a handle, so it is written through, never over:
-<code>user.name = "Bob"</code> is refused with the <code>.set(..)</code> that writes it. A field whose
-projection is renamed (<code>[reactive(name = "..")]</code>, below) is read by the
-projection’s name, as a call; a type that does not derive <code>Storable</code> has no
-projections, so its store reads no fields this way. The handle’s own fields
-are std’s <code>[internal]</code> machinery and are not members outside std, so a field
-of <code>T</code> named <code>path</code> or <code>root</code> reads <code>T</code>’s field.</p>
-<p>A handle is data: copying it allocates nothing, a projection allocates one step
-of its path, and it has no owner. It is a <code>Source&lt;T&gt;</code>, so every pipe, effect
+<code>user.name = "Bob"</code> is refused with the <code>.set(..)</code> that writes it. A field is
+not a method, so <code>user.name()</code> is refused with the field syntax that reads it
+(v0.56 and earlier generated one projection METHOD per field; <code>vilan check --fix</code>
+rewrites every such call). A struct that does not derive <code>Storable</code> is a leaf of
+the store, read and written whole: <code>app.settings.theme</code> through a non-deriving
+<code>Settings</code> is refused with the derive that opens it.</p>
+<p>The handle’s own members win: a field named like one — <code>get</code>, <code>set</code>, <code>derive</code>,
+<code>patch</code>, … — is reached by the written call, <code>request.field(Request.get)</code>, and
+the plain <code>request.get</code> is refused with both spellings. The handle’s own fields
+are std’s <code>[internal]</code> machinery and are not members outside std, so a field of
+<code>T</code> named <code>path</code> or <code>root</code> reads <code>T</code>’s field. The door is the same one a library
+handle opens (std::key §“Field syntax on a handle”): the compiler knows no store
+type by name.</p>
+<p>A handle is data: copying it allocates nothing, a step below it allocates one
+step of its path (a path key one per field), and it has no owner. It is a <code>Source&lt;T&gt;</code>, so every pipe, effect
 and binding takes one (<code>city.derive(..)</code>, <code>&lt;p&gt;{city}&lt;/p&gt;</code>), and a <code>Signal&lt;T&gt;</code>,
 so anything that writes a signal writes it (<code>set_with</code>, <code>optimistic</code>,
 <code>bind_value</code>). Every handle to one path of one store has one <code>identity()</code>, so
@@ -306,29 +316,32 @@ the escape hatch for a change the store cannot see.</li>
 fully landed.</p>
 <h2 id="derivestorable"><a class="header" href="#derivestorable">[derive(Storable)]</a></h2>
 <p>The derive is the opt-in, and it is also the boundary: vilan has no private
-fields, so a type projects its fields only if its author derived <code>Storable</code>.
-Every other type is a <strong>leaf</strong>: one slot holding the whole value, compared with
-<code>==</code> when it has <code>PartialEq</code>, and counted as changed on every write that covers
-it when it has not (a closure, an opaque handle). <code>Option</code> needs no derive (see
-below).</p>
-<p>A field named like a member of the handle — <code>get</code>, <code>set</code>, <code>derive</code>, <code>effect</code>,
-<code>patch</code>, … — could never be reached as a projection, because a handle’s own
-member wins. The derive refuses it; rename the projection:</p>
+fields, so a struct’s store reads its fields one by one only if its author
+derived <code>Storable</code>. Per struct the derive writes the diff, one line per field,
+and <code>StoreFields</code>, the marker the handles’ door is bounded by; the handles’ field
+reads are the door’s, one generic method per handle type, so the derive writes
+nothing per field on the handles. Every other type is a <strong>leaf</strong>: one slot holding
+the whole value, compared with <code>==</code> when it has <code>PartialEq</code>, and counted as
+changed on every write that covers it when it has not (a closure, an opaque
+handle). <code>Option</code> needs no derive (see below).</p>
+<p>A field named like a member of the handle is reached through the door by name:</p>
 <pre><code class="language-vilan">import std::reactive::{ Signal, Source };
 import std::reactive::store::{ Storable, Store };
 
 [derive(Storable)]
 struct Request {
-	[reactive(name = "verb")]
 	get: str,
 }
 
 fun main() {
 	let request = Store::new(Request { get = "/" });
-	request.verb().set("/index");
-	print(request.verb().get());
+	request.field(Request.get).set("/index");
+	print(request.field(Request.get).get());
 }
 </code></pre>
+<p><code>[reactive(name = "..")]</code> renamed a field’s projection until v0.56; there are no
+projections to rename, and the derive refuses it on a struct field with the
+written call that replaces it.</p>
 <p><code>[reactive(coarse)]</code> makes a field ONE slot, compared whole with <code>==</code>, even when
 its type derives <code>Storable</code> — an <code>Address</code> that is always edited as a whole:</p>
 <pre><code class="language-vilan fragment">[derive(Storable)]
@@ -350,12 +363,12 @@ struct Profile {
 
 fun main() {
 	let profile = Store::new(Profile { nick = None });
-	let nick: StoreSome&lt;str&gt; = profile.nick().some();
+	let nick: StoreSome&lt;str&gt; = profile.nick.some();
 	print(nick.patch("al"));                 // false: the option is None, nothing lands
-	profile.nick().set(Some("ally"));
+	profile.nick.set(Some("ally"));
 	print(nick.patch("al"));                 // true
 	print(nick.get().unwrap_or("-"));        // al
-	print(profile.nick().is_some().get());   // true
+	print(profile.nick.is_some().get());   // true
 }
 </code></pre>
 <p><code>some()</code> is a <code>StoreSome&lt;P&gt;</code>: a <code>Source&lt;Option&lt;P&gt;&gt;</code> that reads <code>None</code> while the
@@ -366,6 +379,73 @@ own handle. A subscription through the <code>Some</code> survives a write that o
 changes what the payload holds. <code>is_some()</code> is a <code>StoreFlag</code>, the
 discriminant: it wakes when the option comes or goes, and never on a write
 inside it.</p>
+<h2 id="through-a-partial-key"><a class="header" href="#through-a-partial-key">Through a partial key</a></h2>
+<p>Each handle type also has a PARTIAL door, <code>reach</code>, which takes a
+<a href="keys.html"><code>MaybeKey</code></a>, and field syntax reads on through it past a variant
+step or a map’s entry: the member and the step are one key.</p>
+<pre><code class="language-vilan">import std::hash_map::HashMap;
+import std::reactive::{ Signal, Source };
+import std::reactive::store::{ Storable, Store, StoreSome };
+
+[derive(PartialEq, Storable)]
+struct Device {
+	label: str,
+}
+
+[derive(PartialEq, Storable)]
+enum Presence {
+	Offline,
+	Online(Device),
+	Away(str, i32),
+}
+
+[derive(Storable)]
+struct Profile {
+	nick: Option&lt;str&gt;,
+	presence: Presence,
+	scores: HashMap&lt;str, i32&gt;,
+}
+
+fun main() {
+	let profile = Store::new(Profile {
+		nick = Some("al"),
+		presence = Presence::Away("lunch", 30),
+		scores = HashMap::new(),
+	});
+	let nick: StoreSome&lt;str&gt; = profile.nick::Some;            // profile.reach(Profile.nick::Some)
+	print(nick.identity() == profile.nick.some().identity());  // true: one handle
+	print(profile.presence::Away.1.get());                     // Some(30): one slot of the payload
+	print(profile.presence::Online.label.patch("phone"));      // false: not online
+	print(profile.scores["ada"].patch(3));                     // false: no such entry, none made
+	profile.scores.insert("ada", 1);
+	print(profile.scores["ada"].patch(3));                     // true
+	let key = Profile.nick::Some;
+	print(profile.reach(key).get().unwrap_or("-"));            // al: a held key, the written call
+}
+</code></pre>
+<p>The handle is a <code>StoreSome</code>, and it is the handle the old steps make, at the
+same node: <code>profile.nick::Some</code> is <code>profile.nick.some()</code>, <code>presence::Online</code> is
+<code>presence.online()</code>, <code>scores["ada"]</code> is <code>scores.at("ada").some()</code> — one
+identity, one slot, and a write through either wakes a watcher on the other
+once. Its read and write go through the key’s own place, in place. Reaching
+one slot of a payload of several (<code>presence::Away.1</code>) is new: the slot is its
+own node, so a write to it wakes its watchers and the payload’s, not the
+other slot’s.</p>
+<ul>
+<li><strong>It never creates a place.</strong> <code>patch</code> through a variant that is not live, or
+an entry the map does not hold, lands nothing and answers <code>false</code>; inserting
+a key is <code>at(key).set(Some(v))</code> (or <code>insert</code>), which a partial key never does.</li>
+<li><strong>A list’s position is refused.</strong> A store has no node for a position — it
+shifts under a splice — so <code>profile.tags[2]</code> is refused where it is written
+(the door is bounded by <code>StoreThrough</code>, which a <code>List</code> and a fixed array do not
+implement); a keyed list’s element is <code>.by_key(key)</code>. A position in a key HELD
+in a value reaches <code>reach</code> at run time, which panics by name.</li>
+<li><strong>On a remote handle</strong> <code>reach</code> takes field and variant steps, and the wire is
+byte-identical to the old steps’ (the same paths, frame for frame). A map’s
+entry on the wire is a demand boundary made from the key’s value, which a key
+holds only as its hash, so <code>remote.scores["ada"]</code> is refused
+(<code>RemoteThrough</code>); write <code>remote.scores.at("ada").some()</code>.</li>
+</ul>
 <h2 id="enums"><a class="header" href="#enums">Enums</a></h2>
 <p>A derived enum’s store diffs its discriminant first, then the live variant’s
 payload. Per variant the derive writes <code>is_&lt;variant&gt;()</code>, the discriminant as a
@@ -389,7 +469,7 @@ enum Presence {
 
 fun main() {
 	let presence = Store::new(Presence::Online(Device { name = "laptop", since = 1 }));
-	let name: StoreSome&lt;str&gt; = presence.online().name();
+	let name: StoreSome&lt;str&gt; = presence.online().name;
 	let page = Owner::new();
 	run_with_owner(page, || {
 		presence.is_online().effect(|live| print(i"online: {live}"));
@@ -447,7 +527,7 @@ nobody else. <code>at(key).set(None)</code> removes the key, and <code>.some()</
 a present value. <code>insert(key, value)</code> and <code>remove(key)</code> are the same two
 writes. The step lends the map’s slot IN PLACE on both backends
 (<code>HashMap::peek</code> / <code>slot</code>): a read of one field through
-<code>at(key).some().title()</code> copies only that field, however large the value it
+<code>at(key).some().title</code> copies only that field, however large the value it
 sits in, and a write through <code>at(key)</code> lands where the value is — no copy out
 and back in.</li>
 <li>a <strong><code>HashSet&lt;T&gt;</code></strong> likewise: <code>contains(x)</code> is a <code>Store&lt;bool&gt;</code>, and
@@ -476,23 +556,23 @@ struct Global {
 
 fun main() {
 	let global = Store::new(Global { channels = HashMap::new() });
-	global.channels().insert(1, Channel { name = "general", messages = [] });
-	global.channels().insert(2, Channel { name = "random", messages = [] });
+	global.channels.insert(1, Channel { name = "general", messages = [] });
+	global.channels.insert(2, Channel { name = "random", messages = [] });
 	let page = Owner::new();
 	run_with_owner(page, || {
-		global.channels().at(1).some().name().effect(|name| print(i"1 is {name.unwrap_or("-")}"));
-		global.channels().at(2).effect(|channel| print(i"2 has {channel.map(|held| held.messages.len()).unwrap_or(0)}"));
+		global.channels.at(1).some().name.effect(|name| print(i"1 is {name.unwrap_or("-")}"));
+		global.channels.at(2).effect(|channel| print(i"2 has {channel.map(|held| held.messages.len()).unwrap_or(0)}"));
 	});
-	global.channels().at(2).some().messages().push(40);   // "2 has 1" — channel 1 does not wake
-	let _renamed = global.channels().at(1).some().name().patch("lobby");   // "1 is lobby"
-	global.channels().remove(2);                          // "2 has 0"
+	global.channels.at(2).some().messages.push(40);   // "2 has 1" — channel 1 does not wake
+	let _renamed = global.channels.at(1).some().name.patch("lobby");   // "1 is lobby"
+	global.channels.remove(2);                          // "2 has 0"
 	page.dispose();
 }
 </code></pre>
 <p>A whole write of a collection diffs by key — a list by its common prefix and
 suffix, as <code>ListCell::reconcile_to</code> does — and wakes only the keys whose value
 changed. A map is never compared with <code>==</code>.</p>
-<p>A collection handle is also the shape’s FLOW. <code>global.channels().keys()</code>,
+<p>A collection handle is also the shape’s FLOW. <code>global.channels.keys()</code>,
 <code>.values()</code>, <code>log.map(..)</code>, <code>each_by(log, ..)</code> start from it and are told OPS —
 a <code>MapOp</code> per changed key, a <code>SetOp</code> per member, a <code>SeqOp</code> per splice (<code>SetAt</code>
 for an element changed in place) — never handed a copy to diff. A push builds
@@ -583,15 +663,15 @@ impl Board {
 
 // at the client
 let global: RemoteStoreSome&lt;Global&gt; = client.global();
-global.messages().at(7).some().content().effect(|content| print(content.unwrap_or("")));
+global.messages.at(7).some().content.effect(|content| print(content.unwrap_or("")));
 </code></pre>
 <p>A list field crosses by its splices — a push is the one element and a count,
 never the list again — and a map’s or a set’s KEY SET is a boundary of its own:
 <code>keys()</code> on a remote map or set is a <code>RemoteStoreKeys&lt;K&gt;</code>, a <code>Source&lt;List&lt;K&gt;&gt;</code>
 told its keys when one comes or goes. <code>each</code> over it, each row on its own key,
 is the map leased as a collection:</p>
-<pre><code class="language-vilan fragment">&lt;ul&gt;{each(global.channels().keys(), |id| id, |id| {
-	&lt;li&gt;{when_remote_live(global.channels().at(id).some(), |channel| &lt;b&gt;{channel.name()}&lt;/b&gt;)}&lt;/li&gt;
+<pre><code class="language-vilan fragment">&lt;ul&gt;{each(global.channels.keys(), |id| id, |id| {
+	&lt;li&gt;{when_remote_live(global.channels.at(id).some(), |channel| &lt;b&gt;{channel.name}&lt;/b&gt;)}&lt;/li&gt;
 })}&lt;/ul&gt;
 </code></pre>
 <p>A frame’s ops land in ONE client turn, so an observer never sees half a patch.</p>
@@ -609,7 +689,7 @@ there is nothing there, and <code>states()</code> tells the two apart — <code>
 whose body gets the payload’s <code>RemoteStore&lt;P&gt;</code>, its fields plain and seeded:</p>
 <pre><code class="language-vilan fragment">import std::web::remote::when_remote_live;
 
-&lt;li&gt;{when_remote_live(global.messages().at(id).some(), |message| &lt;span&gt;{message.content()}&lt;/span&gt;)}&lt;/li&gt;
+&lt;li&gt;{when_remote_live(global.messages.at(id).some(), |message| &lt;span&gt;{message.content}&lt;/span&gt;)}&lt;/li&gt;
 </code></pre>
 <h2 id="what-it-costs"><a class="header" href="#what-it-costs">What it costs</a></h2>
 <ul>
@@ -618,8 +698,11 @@ whose body gets the payload’s <code>RemoteStore&lt;P&gt;</code>, its fields pl
 read and write — and it allocates nothing until something subscribes.</li>
 <li><strong>A whole write costs one comparison per live slot.</strong> A handle write costs
 the comparisons under the handle.</li>
-<li><strong>Projections are methods</strong>: <code>user.address().city()</code>, and field syntax
-(<code>user.address.city</code>) is the same call written without the parentheses.</li>
+<li><strong>A field read is one call of the handle’s door</strong>: <code>user.address.city</code> is
+<code>user.field(User.address).field(Address.city)</code>, each step one path node and
+two closures over the key’s place (natively the key’s two accessors; on JS
+its field position, resolved once per handle). A path key is one call that
+makes one path node per field.</li>
 <li><strong>A write through a variant lands in place</strong> for a single payload and an
 <code>Option</code>’s <code>Some</code> (a <code>match &amp;mut</code> capture is a writable view); a variant
 with several payloads copies its tuple out and back. A write under a map key
@@ -679,7 +762,7 @@ copies that key’s value out and back: a map lends no value in place.</li>
         <script src="../book-609e4cb8.js"></script>
 
         <!-- Custom JS scripts -->
-        <script src="../theme/vilan-17fbd3e1.js"></script>
+        <script src="../theme/vilan-59df6fd7.js"></script>
         <script src="../theme/picker-309f18e2.js"></script>
 
 
