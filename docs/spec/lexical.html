@@ -36,7 +36,7 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-fff58928.js";
+            window.path_to_searchindex_js = "../searchindex-7fb1a2dd.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-14932c84.js"></script>
@@ -284,7 +284,7 @@ unsuffixed literal takes its type from its CONTEXT — the annotation, the
 parameter, the field, the return type it lands at, the other operand of a
 binary operator (on either side: <code>1 + n</code> and <code>n + 1</code> are both <code>n</code>’s
 type), the element type of an annotated list literal (or a typed sibling
-element), the value a <code>match</code> pattern is tested against, and the type a
+element), a typed sibling arm of an <code>if</code> or <code>match</code> (<code>if n &gt; 2 { n } else { 0 }</code>), the value a <code>match</code> pattern is tested against, and the type a
 generic call’s expected result binds its parameter to (<code>let n: u53 = identity(5)</code>) — and <code>i32</code> for an integer literal, <code>f64</code> for a fractional
 one, is the DEFAULT where the context states nothing. A binding with no
 annotation whose initializer is such a literal (<code>let n = 0;</code>, or
@@ -294,7 +294,14 @@ argument, an operand beside a typed value (<code>i &lt; xs.len()</code>), an
 assignment — and the default only when no use states one. That holds for an expression of unsuffixed
 literals as well as for a lone one, including the operator it is
 computed with: <code>let ratio: f64 = 7 / 2;</code> is float division and <code>3.5</code>,
-where the same expression with no annotation truncates to <code>3</code>. A
+where the same expression with no annotation truncates to <code>3</code>. Literals
+that meet as SIBLINGS with nothing else to type them — the arms of an
+<code>if</code>, a <code>then</code>-<code>else</code> or a <code>match</code>, the elements of a list literal — are
+one such expression split into places and take the default together:
+<code>c then 0.5 else 1</code>, <code>c then 1 else 0.5</code> and <code>[1, 0.5]</code> are all <code>f64</code>, as
+<code>0.5 + 1</code> is, and integer literals alone stay <code>i32</code>. A sibling with a type
+of its own is not a literal, so a typed <code>i32</code> binding (or a <code>1i32</code>) beside
+<code>0.5</code> is still a mismatch. A
 FRACTIONAL literal never takes an integer type from its context: to the
 right of an integer operand (<code>y / 2.0</code> with <code>y: i32</code>) it is a compile error
 whose fix is the other operand’s conversion (<code>y.as_f64() / 2.0</code>). Every

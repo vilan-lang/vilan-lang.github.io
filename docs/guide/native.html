@@ -36,7 +36,7 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-fff58928.js";
+            window.path_to_searchindex_js = "../searchindex-7fb1a2dd.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-14932c84.js"></script>
@@ -179,6 +179,33 @@ writes it into a cargo project under <code>dist/native/</code>, and builds it wi
 <pre><code class="language-sh">vilan build --backend rust hello.vl   # writes dist/native/hello/ and builds it
 vilan run   --backend rust hello.vl   # builds, then runs the binary
 </code></pre>
+<p>While cargo compiles, its own progress is shown on stderr, between a line
+saying what is being built and a last line saying what runs; the program’s
+output starts after it, and its stdout is the program’s alone:</p>
+<pre><code class="language-text">info: building natively (`--backend rust`)
+Building hello.vl natively, with cargo in ./dist/native/hello
+   Compiling hello v0.0.0 (…/dist/native/hello)
+Running ./dist/native/hello/target/debug/hello (built in 1.2s)
+</code></pre>
+<p>The first build of a project compiles the runtime too — for a window or a
+GPU-drawn UI, the whole graphics stack, which takes minutes — and says so;
+later builds reuse it, and a build with nothing to do says only
+<code>Running … (up to date)</code>.</p>
+<p>A package that is always native — a window, a GPU-drawn UI — says so once, in
+its manifest, and then needs no flag:</p>
+<pre><code class="language-toml">[package]
+name = "counter"
+backend = "rust"   # "js" (the default) or "rust"
+</code></pre>
+<pre><code class="language-sh">vilan run .                    # the native binary
+vilan run --backend js .       # the flag overrides the manifest, either way
+</code></pre>
+<p>The key belongs to the package, so a file of the package addressed by path
+(<code>vilan run src/main.vl</code>) takes it too. It does not reach a workspace’s legs:
+the native backend builds one entry, so a package with <code>[entry.&lt;name&gt;]</code>
+sections, or a workspace with a member that asks for it, is refused by name
+when built natively — point the command at a <code>.vl</code> file, or pass
+<code>--backend js</code>.</p>
 <p>The program is the same program. The point of the backend is that its output is
 a binary with no runtime host — no Node, no browser, no garbage collector — and
 the way that is kept honest is a differential: every program the backend accepts
@@ -338,15 +365,15 @@ fun show(url: str) {
 }
 main();
 </code></pre>
-<pre><code class="language-sh">vilan run --backend rust .
+<pre><code class="language-sh">vilan run .   # with `backend = "rust"` in vilan.toml, or: vilan run --backend rust .
 </code></pre>
 <p><strong>Closing the window ends the program cleanly.</strong> Closing the last window — by
 hand or with <code>Window::close</code> — is the program’s graceful stop, the one SIGTERM
 makes: the server stops accepting and drains, <code>main</code> returns, and the process
 exits with code 0. SIGTERM does the same with the window open.</p>
-<p><strong>Native only, by name.</strong> <code>vilan build</code> (the JavaScript backend) refuses a
-program that reaches <code>std::window</code>, saying so; <code>vilan check</code> accepts it, since
-a check is the same for both backends.</p>
+<p><strong>Native only, by name.</strong> The JavaScript backend refuses a program that
+reaches <code>std::window</code>, saying so and naming both ways to ask for the native
+one; <code>vilan check</code> accepts it, since a check is the same for both backends.</p>
 <p><strong>What happens underneath.</strong> A window system wants the process’s main thread
 — macOS refuses any other, and GTK and Windows bind a window to the thread
 that made it — and its event loop runs until the program ends. So a program
@@ -448,7 +475,7 @@ fun main() {
 }
 main();
 </code></pre>
-<pre><code class="language-sh">vilan run --backend rust .
+<pre><code class="language-sh">vilan run .   # with `backend = "rust"` in vilan.toml, or: vilan run --backend rust .
 </code></pre>
 <p><strong>Frames on demand.</strong> Nothing draws on a timer. A frame is drawn when the window
 opens, resizes or changes scale, when the system shows part of it again, and
@@ -456,13 +483,20 @@ when the program asks with <code>request_redraw</code> — here, when the hover 
 when the count does. An idle window costs no CPU and no GPU time. Text is
 shaped into a <code>TextLayout</code> once, when it changes, and drawn in every frame that
 shows it.</p>
+<p><strong>The window’s own options</strong> — no title bar or border, not resizable, a
+smallest and largest size, a position or centred, out of the taskbar — are more
+calls on the builder, and an open window can change them, move and be dragged
+by the pointer where the program says: <code>std::gfx</code>’s
+<a href="../std/gfx.html#window-options">Window options</a> has them and where each applies.</p>
 <p><strong>Closing the window ends the program cleanly</strong>, as a desktop window’s does:
 the close button’s request arrives as <code>Event::CloseRequested</code>, the window closes
 after that turn, and closing the last window is the graceful stop SIGTERM makes
 — servers drain, <code>main</code> returns, exit code 0. A failure in a callback is the
 program’s failure, exit code 1.</p>
-<p><strong>Native only, by name.</strong> <code>vilan build</code> (the JavaScript backend) refuses a
-program that reaches <code>std::gfx</code>, saying so; <code>vilan check</code> accepts it.</p>
+<p><strong>Native only, by name.</strong> The JavaScript backend refuses a program that
+reaches <code>std::gfx</code>, saying so and naming both ways to ask for the native one
+(<code>--backend rust</code>, or <code>backend = "rust"</code> under <code>[package]</code>); <code>vilan check</code>
+accepts it.</p>
 <p><strong>What happens underneath.</strong> The window system’s loop (<code>winit</code>) owns the
 process’s main thread, and the program runs ON THAT THREAD, inside it: the
 program’s <code>main</code> runs, then the window system’s loop turns the program’s event

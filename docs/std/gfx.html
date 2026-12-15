@@ -36,7 +36,7 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-fff58928.js";
+            window.path_to_searchindex_js = "../searchindex-7fb1a2dd.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-14932c84.js"></script>
@@ -182,8 +182,10 @@ draws with it directly lays out and hit-tests by hand, and one that would rather
 not builds its window from <a href="ui.html"><code>std::ui</code></a>’s elements, laid out for it. The
 <a href="../guide/native.html#a-gpu-drawn-window">native guide</a> walks through a whole
 program.</p>
-<p><strong>Native only.</strong> A GPU window is part of a <code>--backend rust</code> build. The
-JavaScript build refuses a program that reaches this module, naming it; <code>vilan check</code> accepts one, because a check is the same for both backends. It is a
+<p><strong>Native only.</strong> A GPU window is part of a native build: <code>vilan run --backend rust .</code>, or a plain <code>vilan run .</code> in a package whose <code>vilan.toml</code> sets
+<code>backend = "rust"</code> under <code>[package]</code>. The JavaScript build refuses a program
+that reaches this module, naming it; <code>vilan check</code> accepts one, because a check
+is the same for both backends. It is a
 process module, so a browser build that reaches it is refused at the platform
 check. What is plain vilan — lengths, geometry, colours, the builders — runs
 anywhere; the refusal is by reach, at the first call that needs the GPU or the
@@ -409,12 +411,14 @@ impl Window {
 	fun size(self): Size                          // 0 x 0 once closed
 	fun scale_factor(self): f64
 	fun focused(self): bool                       // has the system's keyboard focus
+	// and the window's options: see "Window options" below
 }
 impl WindowBuilder {
 	fun title(own self, title: str): WindowBuilder
 	fun size(own self, width: Dp, height: Dp): WindowBuilder
 	fun background(own self, color: Color): WindowBuilder   // every frame starts from it
 	fun open(self): Result&lt;Window, str&gt;                     // async
+	// and the window's options: see "Window options" below
 }
 </code></pre>
 <p><code>open</code> answers once the window exists, and a frame for it follows. It is
@@ -426,6 +430,117 @@ or changes scale, when the system shows a part of it again, and when the program
 asks with <code>request_redraw</code> (any number of requests before the frame are one
 frame). Nothing draws on a timer: a program that changes what it shows asks, and
 an idle window costs no CPU and no GPU time.</p>
+<h2 id="window-options"><a class="header" href="#window-options">Window options</a></h2>
+<p>A window may open without a title bar and border, unresizable, between a
+smallest and a largest size, at a place or centred, out of the taskbar; and an
+open window can change those, move, be renamed, minimised and maximised, and be
+moved or resized by the person’s pointer where the program says.</p>
+<pre><code class="language-vilan fragment">enum WindowEdge { Top, Bottom, Left, Right, TopLeft, TopRight, BottomLeft, BottomRight }
+impl WindowBuilder {
+	fun decorations(own self, decorations: bool): WindowBuilder   // false: no title bar, no border
+	fun resizable(own self, resizable: bool): WindowBuilder
+	fun min_size(own self, width: Dp, height: Dp): WindowBuilder
+	fun max_size(own self, width: Dp, height: Dp): WindowBuilder
+	fun position(own self, x: Dp, y: Dp): WindowBuilder           // the later of these two wins
+	fun centered(own self): WindowBuilder
+	fun skip_taskbar(own self, skip: bool): WindowBuilder
+	fun shadow(own self, shadow: bool): WindowBuilder             // an undecorated window's
+}
+impl Window {
+	fun set_decorations(self, decorations: bool)
+	fun set_resizable(self, resizable: bool)
+	fun set_min_size(self, width: Dp, height: Dp): Result&lt;void, str&gt;
+	fun set_max_size(self, width: Dp, height: Dp): Result&lt;void, str&gt;
+	fun clear_min_size(self)
+	fun clear_max_size(self)
+	fun set_position(self, x: Dp, y: Dp): Result&lt;void, str&gt;
+	fun position(self): Option&lt;Point&gt;       // None where the platform cannot say
+	fun set_title(self, title: str)
+	fun minimize(self)
+	fun maximize(self)                      // a maximised window stays so
+	fun set_maximized(self, maximized: bool)
+	fun maximized(self): bool
+	fun start_drag(self)                    // from a pointer press
+	fun start_resize(self, edge: WindowEdge)
+}
+</code></pre>
+<p><strong>Lengths and places are dp.</strong> A position is the window’s outer top-left
+corner (its frame’s, when it has one) in the virtual desktop’s coordinates —
+the primary monitor’s top-left corner is 0, 0, and a monitor to its left is at
+negative x — converted at the window’s scale factor.</p>
+<p><strong>An impossible request is an <code>Err</code></strong>, from <code>open</code> as for a size under 1 dp, and
+from <code>set_min_size</code>, <code>set_max_size</code> and <code>set_position</code> on an open window: a
+smallest or largest side under 1 dp or not finite, a smallest size larger than
+the largest, a window size outside the two (at <code>open</code>), a coordinate that is not
+a finite number. A request to a closed window does nothing, as every other call
+on one does.</p>
+<p><strong>An option the platform does not have is ignored</strong>, and nothing asks which it
+has: a program written for one desktop opens on the others.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Option</th><th>Windows</th><th>macOS</th><th>X11</th><th>Wayland</th></tr>
+</thead>
+<tbody>
+<tr><td><code>decorations</code>, <code>set_decorations</code></td><td>applies</td><td>applies</td><td>applies (a hint to the window manager)</td><td>applies</td></tr>
+<tr><td><code>resizable</code>, <code>set_resizable</code></td><td>applies</td><td>applies</td><td>applies (a hint; Xfwm ignores it)</td><td>applies</td></tr>
+<tr><td><code>min_size</code>, <code>max_size</code> and their setters</td><td>applies</td><td>applies</td><td>applies (a hint)</td><td>applies</td></tr>
+<tr><td><code>position</code>, <code>set_position</code>, <code>centered</code></td><td>applies</td><td>applies (<code>position</code> places the inside’s corner, the title bar above it)</td><td>applies</td><td>ignored</td></tr>
+<tr><td><code>position()</code></td><td>reads</td><td>reads</td><td>reads</td><td><code>None</code></td></tr>
+<tr><td><code>skip_taskbar</code></td><td>applies</td><td>ignored (the Dock’s entry is the application’s)</td><td>ignored</td><td>ignored</td></tr>
+<tr><td><code>shadow</code></td><td>applies (off unless asked; a 1 px line along the top)</td><td>applies (on unless asked)</td><td>ignored</td><td>ignored</td></tr>
+<tr><td><code>set_title</code></td><td>applies</td><td>applies</td><td>applies</td><td>applies</td></tr>
+<tr><td><code>minimize</code></td><td>applies</td><td>applies</td><td>applies (a request to the window manager)</td><td>applies; cannot be undone from the program</td></tr>
+<tr><td><code>maximize</code>, <code>set_maximized</code>, <code>maximized()</code></td><td>applies</td><td>applies</td><td>applies (a request to the window manager)</td><td>applies</td></tr>
+<tr><td><code>start_drag</code></td><td>applies</td><td>applies</td><td>applies (a request to the window manager)</td><td>applies</td></tr>
+<tr><td><code>start_resize</code></td><td>applies</td><td>ignored</td><td>applies (a request to the window manager)</td><td>applies</td></tr>
+</tbody>
+</table>
+</div>
+<p>While a window is not resizable its size limits are kept, and apply again when
+it is made resizable. Windows and macOS grow or shrink a window outside a new
+limit at once; on X11 a limit is a hint the window manager holds the next
+resize to.</p>
+<p><strong>An undecorated window is moved and resized where the program says.</strong> The
+person can no longer grab a title bar or a border, so the program calls
+<code>start_drag</code> (or <code>start_resize</code> with an edge) from a pointer PRESS — while the
+button is held, the window system then follows the pointer until it is
+released. Called with no press held it does nothing, and a refusal from the
+window system is ignored. A <code>std::ui</code> element’s <code>on_press</code> handler reaches the
+window the way any callback does, by capturing it:</p>
+<pre><code class="language-vilan native">import std::gfx::{ Color, Window, dp };
+import std::io::print;
+import std::ui::{ Align, column, mount, row, style, text };
+
+fun main() {
+	let window = match Window::builder()
+		.title("Notes")
+		.size(dp(360), dp(240))
+		.decorations(false)
+		.min_size(dp(240), dp(160))
+		.centered()
+		.open() {
+		Ok(let window) =&gt; window,
+		Err(let reason) =&gt; {
+			print(i"no window: {reason}");
+			ret;
+		},
+	};
+	// A title bar of the app's own: pressed, it moves the window.
+	let bar = row()
+		.height(dp(32))
+		.padding_x(dp(12))
+		.align(Align::Center)
+		.style(style().background(Color::rgb(40, 44, 52)).text_color(Color::white()))
+		.child(text().child("Notes"))
+		.on_press(|| window.start_drag());
+	mount(window, column().child(bar).child(text().child("Drag the bar to move me.")));
+}
+main();
+</code></pre>
+<p>Not here yet: fullscreen, always on top, the window’s icon, a list of the
+monitors, Windows 11’s border colour and corner style, a transparent window,
+and a typed drag region or title-bar element in <code>std::ui</code>.</p>
 <h2 id="events"><a class="header" href="#events">Events</a></h2>
 <pre><code class="language-vilan fragment">enum Event {
 	PointerMoved(Point),

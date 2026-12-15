@@ -36,7 +36,7 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-fff58928.js";
+            window.path_to_searchindex_js = "../searchindex-7fb1a2dd.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-14932c84.js"></script>
@@ -294,12 +294,20 @@ each platform its twins name as well as under its colour — so a
 single-platform <code>vilan build</code> checks its own twins and no others, and
 <code>vilan check</code> is the answer for all of them.</p>
 <h2 id="114-manifests-vilantoml"><a class="header" href="#114-manifests-vilantoml">11.4 Manifests (<code>vilan.toml</code>)</a></h2>
-<p>The manifest declares what a directory builds. Sections:</p>
+<p>The manifest declares what a directory builds. A key that no table
+reads — at the top level or inside any table whose keys are listed
+below — is ignored with a warning naming the table and the key (and the
+nearest known key, when one is close), never refused: an older toolchain
+keeps reading a newer manifest. <code>[lints]</code> and <code>[check]</code> are the
+exceptions, and refuse an unknown key. Sections:</p>
 <ul>
 <li><strong><code>[package]</code></strong>: an application or plain package: <code>name</code>,
 <code>description</code>, <code>root</code> (source root; default <code>src/</code>), <code>generated</code>
 (below), <code>entry</code> (the entry file, when there is exactly one),
-<code>target</code> (a platform; default <code>node</code>), and <code>dependencies</code> (name →
+<code>target</code> (a platform; default <code>node</code>), <code>backend</code> (the emitter
+<code>build</code> and <code>run</code> use without a <code>--backend</code> flag: <code>"js"</code>, the default,
+or <code>"rust"</code>; the flag overrides it, and any other value is a manifest
+error naming the two), and <code>dependencies</code> (name →
 <code>{ path = "…" }</code> for a local directory, or
 <code>{ git = "…", tag | rev = "…" }</code> for a <code>[library]</code> repository pinned
 to exactly one of a tag or a commit; registry dependencies are future

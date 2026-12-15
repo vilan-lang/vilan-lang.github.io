@@ -36,7 +36,7 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-fff58928.js";
+            window.path_to_searchindex_js = "../searchindex-7fb1a2dd.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-14932c84.js"></script>
@@ -209,7 +209,9 @@ you to visit them.</p>
 <p><strong>Hover</strong> — inferred types on locals and parameters, loan conventions
 included; a field’s <code>name: type</code> and a method’s full signature behind a
 <code>.</code>; your own doc comments; and documentation on the language’s own
-keywords, deep-linked into this book.</p>
+keywords, deep-linked into this book — a word that is a keyword only in one
+position (<code>with</code>, <code>own</code>, <code>auto</code>, …) only where it is read as one, so a
+binding named <code>auto</code> hovers as that binding.</p>
 <p>A <code>///</code> above a struct FIELD reaches every position that field appears in:
 its declaration, a read of it, the field name inside a <code>Point { x = … }</code>
 literal, and both completion lists that offer it (where the popup shows
@@ -427,7 +429,10 @@ The methods include the ones the receiver’s type inherits as <strong>trait
 defaults</strong> — <code>xs.iter().</code> offers the whole <code>Iterator</code> surface, not the one
 method <code>ListIterator</code>’s own <code>impl</code> block writes out, and a type that
 implements <code>Ord</code> offers <code>min</code>/<code>max</code>/<code>clamp</code> with the comparisons its
-supertraits provide. A method <strong>every type has</strong> — one of a trait
+supertraits provide. A default that returns <code>Self</code> returns the receiver’s
+own type, so after a builder link such as <code>row().padding(dp(4))</code> or
+<code>.child(text())</code> the next <code>.</code> offers the row’s members again. A method
+<strong>every type has</strong> — one of a trait
 implemented for all types by a blanket <code>impl type T with …</code>, such as
 <code>bind</code> or <code>store_diff</code> — is offered the way an <code>[internal]</code> name is: only
 once three characters of it are typed, sorted last, with a detail naming
@@ -523,7 +528,7 @@ sees it.</p>
 <tr><td><code>Import all 2 traits this file calls</code></td><td>either trait-method diagnostic above, when the file needs more than one trait — every one of them imported in ONE edit, a trait called twice imported once. A trait more than one module declares is left to its own fix</td></tr>
 <tr><td><code>Take the parameter as `&amp;str` </code></td><td><code>this closure takes `str` by value where its type takes a view `&amp;str` …</code> — a closure LITERAL whose parameter is written in the other mode from the closure type it meets (a value closure and a view closure are different types, and no adapter is inserted). The edit rewrites that parameter’s type in the type’s mode — <code>&amp;</code>, <code>&amp;mut</code> or by value — and nothing else; a body that read the value may then want a <code>*</code></td></tr>
 <tr><td><code>Adapt it: `|c| g(*c)` </code></td><td>the same refusal on a NAMED one-parameter closure (<code>apply(g)</code>), or on a named one-parameter FUNCTION (<code>the function `count` takes …</code>), which a call cannot rewrite: the adapter the refusal names, written around it — <code>|c| g(*c)</code> copies a view’s value out for a value closure, <code>|c| g(&amp;c)</code> lends a view closure the value. Only around a plain name or path, since around any other expression the adapter would evaluate it on every call; a writable view meeting a value closure has none</td></tr>
-<tr><td><code>Write `auto str` </code></td><td>a stale <code>auto</code> (<code>stale `auto`: `load` now returns `str`, not the written `auto i32` …</code>) or a bare one’s warning (<code>unfilled `auto`: …</code>): the annotation the message ends with, written over it — the edit <code>vilan check --fix</code> makes</td></tr>
+<tr><td><code>Write `auto str` </code></td><td>a stale <code>auto</code> (<code>stale `auto`: `load` now returns `str`, not the written `auto i32` …</code>) or a bare one’s warning (<code>unfilled `auto`: …</code>): the annotation the message ends with, written over it — the edit <code>vilan check --fix</code> makes. When the type names something the file does not import (<code>… writes `auto Column` and imports `std::ui::Column` </code>) the title says so, <code>Write `auto Column` and import `std::ui::Column` </code>, and it is ONE action that writes the annotation and adds the import, merged into the file’s imports where <code>vilan fmt</code> would put them — never the annotation alone</td></tr>
 <tr><td><code>Add `auto` type (`auto i32`)</code></td><td>not a diagnostic: the name of any unannotated function return or <code>let</code> binding whose type the file can name — <code>: auto T</code> after its parameter list or its name, never on a void return</td></tr>
 </tbody>
 </table>
@@ -537,7 +542,7 @@ sees it.</p>
 <tbody>
 <tr><td><strong>Organize Imports</strong></td><td>sorts each top-level import run into canonical order (the same key <code>vilan fmt</code> uses), prunes unused leaves (shrinking a brace set rather than deleting it), and strips imports the prelude already covers. A statement whose every leaf is unused is <em>rewritten</em> rather than deleted when the module’s file is where an <code>impl</code> the code calls a method from lives — <code>impl</code>s travel with any import that reaches the module, so deleting the statement would break the build. The rewrite is the narrowest statement that keeps it: an impl SELECTOR (<code>import pkg::a::b;</code> becomes <code>import pkg::a::(impl Style);</code>) when everything the file uses from that module is one subject’s blocks, and the bare module import (<code>import pkg::a;</code>) when it is not. A selector is a leaf like any other: one whose implementation the file never calls a method from fades and prunes, one it does use stays. Visibility spellings are preserved verbatim, never rewritten: a reach marker (<code>#helper</code>) stays on its leaf, a trailing <code>only</code> stays on its statement, and a selector keeps the type it was written with. The module-level <code>export *;</code> is not an import and does not move — a NEW leading import is inserted above it, so the marker keeps the slot <code>vilan fmt</code> gives it, just below the file’s import run. Offered only when it would change something</td></tr>
 <tr><td><strong>Add All Missing Imports</strong></td><td>applies every unambiguous import quickfix in the file at once, skipping the ambiguous ones</td></tr>
-<tr><td><strong>Keep <code>auto</code> types current</strong></td><td>rewrites every stale <code>auto</code> in the file and fills every bare one (<code>source.fixAll.vilan.auto</code>, what <code>vilan.autoTypes.onSave</code> runs) — nothing while the file has any other error</td></tr>
+<tr><td><strong>Keep <code>auto</code> types current</strong></td><td>rewrites every stale <code>auto</code> in the file and fills every bare one, adding the imports their types need (<code>source.fixAll.vilan.auto</code>, what <code>vilan.autoTypes.onSave</code> runs) — nothing while the file has any other error</td></tr>
 </tbody>
 </table>
 </div>
@@ -560,9 +565,10 @@ both on is harmless.</p>
 <code>vilan.autoTypes.onSave</code> (off by default) runs the server’s <strong>Keep <code>auto</code>
 types current</strong> source action (<code>source.fixAll.vilan.auto</code>) on save: every
 stale <code>auto T</code> in the file is rewritten to what its item now infers and
-every bare <code>auto</code> is filled — the edits <code>vilan check --fix</code> makes, from the
-analysis the editor already holds. It writes nothing while the file has
-any other error, since a type filled from a broken program is noise. While
+every bare <code>auto</code> is filled, with any import the type needs — the edits
+<code>vilan check --fix</code> makes, from the analysis the editor already holds. It
+writes nothing while the file has any other error, since a type filled
+from a broken program is noise. While
 you type, a stale <code>auto</code> shows the type it would become after it
 (<code>: auto i32</code> ⟶ <code>str</code>), and its diagnostic carries the rewrite as a quick
 fix. On any unannotated return or <code>let</code> binding, <strong>Add <code>auto</code> type</strong> writes

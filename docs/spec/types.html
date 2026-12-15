@@ -36,7 +36,7 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-fff58928.js";
+            window.path_to_searchindex_js = "../searchindex-7fb1a2dd.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-14932c84.js"></script>
@@ -1278,8 +1278,15 @@ function’s callers, a binding’s uses, hover; and <code>vilan check</code> (a
 <code>build</code>, <code>run</code>, <code>test</code>) compares the two and refuses a difference as
 <strong>stale</strong>, naming how many callers were checked against the written type
 in the meantime. <code>vilan check --fix</code> rewrites it, and a bare <code>auto</code>,
-which promised nothing yet, is a warning the same command fills. In a
-program that checks, deleting every <code>auto</code> changes nothing it does.</p>
+which promised nothing yet, is a warning the same command fills. Either
+way the type is written the shortest way the file can name it — by
+name, then through a module it imports — and a name it can reach
+neither way is written bare with its import added, merged into the
+file’s imports where <code>vilan fmt</code> would put them (<code>auto Column</code> and
+<code>import std::ui::Column;</code>). A name the file already uses for something
+else, or a type <code>[internal]</code> to std, is left for a hand, the warning
+saying why. In a program that checks, deleting every <code>auto</code> changes
+nothing it does.</p>
 <pre><code class="language-vilan fragment">fun load(): auto List&lt;str&gt; { … }         // callers read List&lt;str&gt;
 mut names: auto List&lt;str&gt; = [];           // a use elsewhere cannot widen it
 fun doubled(cell): auto Pipe&lt;i32&gt; { … }   // a stage type, by its trait

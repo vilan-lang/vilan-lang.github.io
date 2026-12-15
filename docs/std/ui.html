@@ -36,7 +36,7 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-fff58928.js";
+            window.path_to_searchindex_js = "../searchindex-7fb1a2dd.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-14932c84.js"></script>
@@ -184,8 +184,10 @@ own; a look is a <code>Style</code> value, and its conditions (<code>hovered()</
 which draws the result (native-ui.md, parts P2 and P3). The
 <a href="../guide/native.html#elements-and-layout">native guide</a> walks through a whole
 screen and a counter.</p>
-<p><strong>Native only</strong>, as <code>std::gfx</code> is. The JavaScript build refuses a program that
-reaches this module, naming it; <code>vilan check</code> accepts one. What is plain vilan —
+<p><strong>Native only</strong>, as <code>std::gfx</code> is: build it with <code>--backend rust</code>, or set
+<code>backend = "rust"</code> under <code>[package]</code> in <code>vilan.toml</code> and a plain <code>vilan run .</code>
+does. The JavaScript build refuses a program that reaches this module, naming
+it; <code>vilan check</code> accepts one. What is plain vilan —
 a <code>Style</code> and its <code>+</code>, its conditions, the enums — runs anywhere; the refusal is
 by reach, at the first element made.</p>
 <p>A child can be reactive: a keyed list (<code>each</code>) or a conditional (<code>when</code>) keeps

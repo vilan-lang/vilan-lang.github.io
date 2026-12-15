@@ -36,7 +36,7 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-fff58928.js";
+            window.path_to_searchindex_js = "../searchindex-7fb1a2dd.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-14932c84.js"></script>
@@ -273,7 +273,9 @@ explicitly with the <code>as_*</code> methods, or suffix the literal.</li>
 <code>stamp</code> is an <code>i53</code>, <code>stamp + 1000</code> and <code>1000 + stamp</code> are both <code>i53</code>
 arithmetic, and so is <code>let delay = 1000; stamp + delay</code> — an unannotated
 binding of a literal takes its type from its first typed use, and is an
-<code>i32</code> only when no use says otherwise.</p>
+<code>i32</code> only when no use says otherwise. Literals that meet only each
+other — the arms of <code>ok then 0.5 else 1</code>, the elements of <code>[1, 0.5]</code> —
+are <code>f64</code> together as soon as one of them has a fraction.</p>
 <blockquote>
 <p><strong>Going deeper.</strong> The <code>as_*</code> conversions use Rust’s <code>as</code> semantics:
 floats truncate toward zero, and integers fold two’s-complement into

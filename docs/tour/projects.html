@@ -36,7 +36,7 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-fff58928.js";
+            window.path_to_searchindex_js = "../searchindex-7fb1a2dd.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-14932c84.js"></script>
@@ -309,6 +309,13 @@ them into, so <code>vilan fmt</code> leaves them alone instead of rewriting byte
 the hook is watching. And <code>default-entry</code> names the entry <code>vilan run</code>
 should drive when a package has several. All are covered in
 <a href="../guide/dev-loop.html">the dev loop</a>.</p>
+<p><code>backend</code> picks the emitter <code>vilan build</code> and <code>vilan run</code> use: <code>"js"</code>,
+the default, or <code>"rust"</code> for a package that is always a
+<a href="../guide/native.html">native binary</a> — a GPU-drawn window, say. The
+<code>--backend</code> flag overrides it either way.</p>
+<p>A key the toolchain does not know — a typo, or one from a newer release —
+is ignored with a warning that names its table and, when one is close,
+the key you probably meant: <code>`[package]` has no key `defualt-entry` (ignored); did you mean `default-entry`?</code>.</p>
 <h2 id="workspaces"><a class="header" href="#workspaces">Workspaces</a></h2>
 <p>A workspace groups several packages so they build together with one
 <code>vilan build .</code> at the root. You need it less often than you might
