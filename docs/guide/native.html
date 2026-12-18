@@ -36,7 +36,7 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-7fb1a2dd.js";
+            window.path_to_searchindex_js = "../searchindex-dec973c4.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-14932c84.js"></script>
@@ -260,8 +260,9 @@ message, rather than silently mis-compiled: the browser platform (<code>std::web
 (deterministic teardown natively is its own slice; a resource with no <code>Drop</code>,
 such as a pipe node, builds as an ordinary move-only type), a handful of host bindings
 (<code>std::fs</code>’s file handles and its watcher among them),
-<code>--watch</code> (a native round is a full <code>cargo build</code>; the dev loop’s hot-swap
-belongs to the JS backend), and <strong>TLS</strong>: a native client dialling <code>wss://</code> stops
+<code>--watch</code> and <code>--inspect</code> (they run on the JavaScript backend instead, and
+say so: a native round is a full <code>cargo build</code>, and the dev loop’s hot-swap and
+node’s inspector belong to the JS backend), and <strong>TLS</strong>: a native client dialling <code>wss://</code> stops
 at the dial with a message saying the native backend has no TLS — the URL is a
 value, so this one is refused when the program runs rather than when it builds.
 Dial <code>ws://</code>, behind a TLS-terminating proxy (caddy, nginx) when the server
@@ -493,10 +494,10 @@ the close button’s request arrives as <code>Event::CloseRequested</code>, the 
 after that turn, and closing the last window is the graceful stop SIGTERM makes
 — servers drain, <code>main</code> returns, exit code 0. A failure in a callback is the
 program’s failure, exit code 1.</p>
-<p><strong>Native only, by name.</strong> The JavaScript backend refuses a program that
-reaches <code>std::gfx</code>, saying so and naming both ways to ask for the native one
+<p><strong>Native when built.</strong> A JavaScript build of a program that reaches
+<code>std::gfx</code> is refused, saying so and naming both ways to ask for the native one
 (<code>--backend rust</code>, or <code>backend = "rust"</code> under <code>[package]</code>); <code>vilan check</code>
-accepts it.</p>
+accepts it. While you work on the app, <code>vilan run --watch</code> and <code>vilan run --inspect</code> run it on the <a href="#while-you-work-on-it-the-dev-host">dev host</a>.</p>
 <p><strong>What happens underneath.</strong> The window system’s loop (<code>winit</code>) owns the
 process’s main thread, and the program runs ON THAT THREAD, inside it: the
 program’s <code>main</code> runs, then the window system’s loop turns the program’s event
@@ -528,6 +529,59 @@ to ship beside a binary that draws.</p>
 <p><strong>On a machine with no screen.</strong> A window needs a display: <code>xvfb-run -a</code> gives
 it a virtual one, and Mesa’s software Vulkan draws without a GPU. To draw with
 no display at all — a test, a thumbnail — <code>Offscreen::new(width, height).render(draw)</code> draws one frame into a <code>std::image</code> picture.</p>
+<h3 id="while-you-work-on-it-the-dev-host"><a class="header" href="#while-you-work-on-it-the-dev-host">While you work on it: the dev host</a></h3>
+<p>A save should not cost a native build. So <code>vilan run --watch</code> and <code>vilan run --inspect</code> run a <code>std::gfx</code> or <code>std::ui</code> app on the <strong>JavaScript dev host</strong>:
+node, drawing through a node addon that ships with the toolchain. It is the
+same renderer and the same layout code as the native build, so the window
+looks the same.</p>
+<pre><code class="language-sh">vilan run --watch .     # rebuilds and restarts on every save
+vilan run --inspect .   # node's inspector: breakpoints in .vl files
+</code></pre>
+<p>Both run on the dev host whatever backend the package names, and say so in
+one line, so the switch is never silent:</p>
+<pre><code class="language-text">info: `--watch` runs on the JavaScript dev host; this package's backend is `rust` (./vilan.toml)
+</code></pre>
+<p>A plain <code>vilan run .</code> and every <code>vilan build</code> stay native. <code>vilan run --backend js</code> runs a GPU app on the dev host too.</p>
+<p><strong>A save restarts the app, and its windows come back where they were.</strong> The
+new build is made first. If it fails, the error is printed and the running app
+is left alone. If it is good, the running app is asked to end: its windows
+close cleanly, on every system, and the new one opens each window at the
+place, size and maximised state the old one had. Windows are matched by the
+order they opened in and by title. A place no longer on a monitor is dropped.
+A window that did not have the focus opens without taking it on Windows and
+macOS; X11 and Wayland may give it the focus. On Wayland an app cannot place
+its own window, so only the size comes back. The places live in the watcher
+and are gone when it ends. Closing the app’s last window by hand ends the
+app, as a program that ends by itself under <code>--watch</code> always has: the watcher
+goes on watching, and the next save starts it again, at its own place. Ending
+the watcher ends the app.</p>
+<p><strong>A breakpoint freezes the window.</strong> The app’s JavaScript runs on the thread
+that draws, so while it is paused the window draws nothing and does not
+answer. It goes on when you resume.</p>
+<p><strong>On Windows, while a window is dragged or resized</strong> it keeps drawing, but
+timers and network replies wait until the mouse button is released. The
+system holds the app in its own loop for as long as the drag lasts.</p>
+<p><strong>The dev host is for development. Ship the native build.</strong> A JavaScript
+build of a GPU app would name the addon by a path on your machine, so <code>vilan build --backend js</code> refuses one and says to build it natively. Frame times
+measured on the dev host say nothing about the shipped app: measure those
+with <code>vilan run --backend rust</code>.</p>
+<p><strong>What it needs.</strong> Node 18 or later (on node, not deno or bun, which are
+refused by name), and the addon of the same toolchain version, beside the
+<code>vilan</code> executable. Each is checked before the app starts, and the message
+says what was found and what to do. An installed toolchain carries the addon:
+the installers, <code>vilan upgrade</code>, npm and Homebrew put it beside <code>vilan</code>, so
+nothing needs a compiler. When a toolchain that is already the newest release
+has no addon beside it, <code>vilan upgrade</code> fetches it from that release. A toolchain built from source gets it from
+<code>scripts/install-dev.sh</code>, or from <code>cargo build --release --manifest-path crates/vilan-rt-gfx-node/Cargo.toml</code> with <code>VILAN_GFX_NODE_ADDON</code> pointed at
+the library it writes. A desktop window (<code>std::window</code>) is not a GPU app: it
+stays native, and its page has the browser’s own dev loop.</p>
+<p><strong>On Linux the addon is a glibc build.</strong> The toolchain’s own Linux binaries
+are musl builds that run on any distribution, but the addon is loaded into
+node, so it must match node’s C library: it needs a node built against glibc
+2.28 or later, which is what nodejs.org’s Linux builds and nearly every
+distribution’s are. A node built against musl (Alpine’s) and a glibc older
+than 2.28 are refused before the addon is opened. Run such an app natively
+with <code>vilan run --backend rust</code>.</p>
 <h2 id="elements-and-layout"><a class="header" href="#elements-and-layout">Elements and layout</a></h2>
 <p><a href="../std/ui.html"><code>std::ui</code></a> builds a GPU window’s contents from seven element kinds
 and lays them out: <code>row</code> and <code>column</code> put their children in a line, <code>gap</code>

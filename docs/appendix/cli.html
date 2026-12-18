@@ -36,7 +36,7 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-7fb1a2dd.js";
+            window.path_to_searchindex_js = "../searchindex-dec973c4.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-14932c84.js"></script>
@@ -309,8 +309,9 @@ module-level binding, <code>async</code>, any host binding — is refused by nam
 rather than mis-compiled. <a href="../guide/native.html">Native binaries</a> has the
 whole list. While cargo runs, its progress is shown on stderr and the
 build ends with <code>Built natively in &lt;time&gt;</code> there (or <code>Up to date natively</code> when there was nothing to compile), then the usual <code>Compiled &lt;source&gt; -&gt; &lt;binary&gt;</code> on stdout; <code>vilan run</code> below shows the whole
-transcript. <code>vilan run --backend rust</code> runs the binary it built; it
-takes no <code>--watch</code>. Without the flag, the package’s own
+transcript. <code>vilan run --backend rust</code> runs the binary it built; with
+<code>--watch</code> or <code>--inspect</code> it runs on the JavaScript backend instead,
+and says so (<code>vilan run</code> below). Without the flag, the package’s own
 <code>[package] backend = "js" | "rust"</code> decides (a package that is always
 native writes <code>backend = "rust"</code> once); the flag, when given, overrides
 it either way.</li>
@@ -577,10 +578,24 @@ unnecessary; with neither, the error names both ways to choose.</li>
 <li><code>--inspect[=[host:]port]</code>: run under node’s inspector (default
 <code>127.0.0.1:9229</code>) with the program’s source map, so a debugger that
 attaches sets breakpoints in <code>.vl</code> files. <code>--inspect-brk</code> also holds the
-program before its first line until the debugger resumes it. Neither takes
-<code>--watch</code> or <code>--backend rust</code>. See
+program before its first line until the debugger resumes it. Under
+<code>--watch</code>, every round starts under the inspector again. See
 <a href="../guide/debugging.html#in-a-debugger">debugging</a>.</li>
 </ul>
+<p><code>--watch</code> and <code>--inspect</code> run on the JavaScript backend whatever backend
+the flag or the manifest names: the native backend has no dev loop and no
+node. When that overrides a named <code>rust</code>, one line says so:
+<code>info: `--watch` runs on the JavaScript dev host; this package's backend is `rust` (./vilan.toml)</code>. A <code>std::gfx</code> or <code>std::ui</code> app then runs on
+the <strong>dev host</strong>: node, drawing through the addon that ships beside
+<code>vilan</code> (versioned <code>libvilan_rt_gfx_node-&lt;version&gt;.so</code>, or the plain name;
+<code>.dll</code> and <code>.dylib</code> on Windows and macOS; every install channel puts it
+there; <code>VILAN_GFX_NODE_ADDON</code> names another, for development). On Linux the
+addon is a glibc build and needs a node built against glibc 2.28 or later. A save restarts it only once the new build is
+good, its windows where they were; a failed build leaves it running. See
+the native guide’s
+<a href="../guide/native.html#while-you-work-on-it-the-dev-host">dev host</a>. A
+JavaScript <code>vilan build</code> of a GPU app is refused: the dev host is for
+development, and the shipped app is native.</p>
 <p>A program <code>vilan run</code> starts runs with node’s <code>--enable-source-maps</code> whenever
 its build wrote a map (the <code>debug</code> preset’s default), so an uncaught panic’s
 stack names <code>.vl</code> files and lines.</p>

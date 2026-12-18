@@ -36,7 +36,7 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-7fb1a2dd.js";
+            window.path_to_searchindex_js = "../searchindex-dec973c4.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-14932c84.js"></script>
@@ -182,10 +182,14 @@ draws with it directly lays out and hit-tests by hand, and one that would rather
 not builds its window from <a href="ui.html"><code>std::ui</code></a>’s elements, laid out for it. The
 <a href="../guide/native.html#a-gpu-drawn-window">native guide</a> walks through a whole
 program.</p>
-<p><strong>Native only.</strong> A GPU window is part of a native build: <code>vilan run --backend rust .</code>, or a plain <code>vilan run .</code> in a package whose <code>vilan.toml</code> sets
+<p><strong>Native when built.</strong> A GPU window is part of a native build: <code>vilan run --backend rust .</code>, or a plain <code>vilan run .</code> in a package whose <code>vilan.toml</code> sets
 <code>backend = "rust"</code> under <code>[package]</code>. The JavaScript build refuses a program
 that reaches this module, naming it; <code>vilan check</code> accepts one, because a check
-is the same for both backends. It is a
+is the same for both backends. For development, <code>vilan run --watch</code> and <code>vilan run --inspect</code> run the app on the JavaScript dev host instead — node, with the
+same renderer — and restart it on a save with its windows where they were (the
+native guide’s <a href="../guide/native.html#while-you-work-on-it-the-dev-host">dev host</a>).
+The dev host is for development: ship the native build, and measure frame
+times there. It is a
 process module, so a browser build that reaches it is refused at the platform
 check. What is plain vilan — lengths, geometry, colours, the builders — runs
 anywhere; the refusal is by reach, at the first call that needs the GPU or the
@@ -708,7 +712,7 @@ median, 95th percentile and maximum of each part of a frame in microseconds
 (layout, paint, the frame callback, encode, submit, waiting for the surface,
 present, and the interval between frames that were asked for back to back).
 <code>WGPU_BACKEND</code> picks the graphics API (<code>vulkan</code>, <code>dx12</code>, <code>metal</code> or <code>gl</code>) instead
-of the system’s default, and <code>WGPU_DEBUG=1</code> names every GPU object for a frame
+of the system’s default, which on Windows is DirectX 12, and <code>WGPU_DEBUG=1</code> names every GPU object for a frame
 debugger.</p>
 <pre><code class="language-sh">VILAN_GFX_REPORT=1 vilan run --backend rust .
 </code></pre>

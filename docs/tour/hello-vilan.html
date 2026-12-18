@@ -36,7 +36,7 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-7fb1a2dd.js";
+            window.path_to_searchindex_js = "../searchindex-dec973c4.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-14932c84.js"></script>
@@ -184,7 +184,8 @@ and the <code>vilan</code> binary itself. On Linux and macOS:</p>
 <p>On Windows, in PowerShell:</p>
 <pre><code class="language-powershell">irm https://github.com/vilan-lang/vilan/releases/latest/download/install.ps1 | iex
 </code></pre>
-<p>Either way <code>vilan</code> (and <code>vilan-lsp</code>, the language server) lands in
+<p>Either way <code>vilan</code> (and <code>vilan-lsp</code>, the language server, and the node addon
+that runs GPU apps under <code>vilan run --watch</code>) lands in
 <code>~/.vilan/bin</code> (<code>%USERPROFILE%\.vilan\bin</code> on Windows). The unix script
 prints the PATH line to add; the PowerShell one edits your user PATH
 itself, so open a new terminal afterwards. <code>vilan --version</code> confirms it

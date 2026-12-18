@@ -36,7 +36,7 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-7fb1a2dd.js";
+            window.path_to_searchindex_js = "../searchindex-dec973c4.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-14932c84.js"></script>
@@ -184,10 +184,15 @@ own; a look is a <code>Style</code> value, and its conditions (<code>hovered()</
 which draws the result (native-ui.md, parts P2 and P3). The
 <a href="../guide/native.html#elements-and-layout">native guide</a> walks through a whole
 screen and a counter.</p>
-<p><strong>Native only</strong>, as <code>std::gfx</code> is: build it with <code>--backend rust</code>, or set
+<p><strong>Native when built</strong>, as <code>std::gfx</code> is: build it with <code>--backend rust</code>, or set
 <code>backend = "rust"</code> under <code>[package]</code> in <code>vilan.toml</code> and a plain <code>vilan run .</code>
 does. The JavaScript build refuses a program that reaches this module, naming
-it; <code>vilan check</code> accepts one. What is plain vilan —
+it; <code>vilan check</code> accepts one. While you work on it, <code>vilan run --watch</code> and
+<code>vilan run --inspect</code> run it on the JavaScript dev host, which restarts it on a
+save with its windows where they were and stops it at breakpoints in <code>.vl</code>
+files (the native guide’s
+<a href="../guide/native.html#while-you-work-on-it-the-dev-host">dev host</a>). Ship the
+native build: frame times on the dev host say nothing about it. What is plain vilan —
 a <code>Style</code> and its <code>+</code>, its conditions, the enums — runs anywhere; the refusal is
 by reach, at the first element made.</p>
 <p>A child can be reactive: a keyed list (<code>each</code>) or a conditional (<code>when</code>) keeps
@@ -505,9 +510,9 @@ lucide = { path = "../../packages/lucide" }
 </code></pre>
 <p><code>vilan/examples/ui-icons</code> is a row of them. An icon a program does not call costs
 its binary nothing: the native build emits only the functions the program
-reaches. Drawing one is native only, as all of <code>std::ui</code> is; a JavaScript build of
-a program that draws one stops with the same message as for any <code>std::ui</code>
-element. The package’s README says how to regenerate it and what its licence asks.</p>
+reaches. Drawing one is native when built, as all of <code>std::ui</code> is; a JavaScript
+build of a program that draws one stops with the same message as for any
+<code>std::ui</code> element, and the dev host draws it as the native build does. The package’s README says how to regenerate it and what its licence asks.</p>
 <p>An icon font (Material Symbols, Font Awesome: <code>register_font</code> and a text run)
 works too, with no package. It is not the route to take: it names its icons by
 code point or ligature, aligns them by font metrics, and says nothing to
